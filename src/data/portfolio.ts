@@ -43,7 +43,7 @@ export interface AchievementItem {
   description: string
 }
 
-export const introName = 'MANI S'
+export const introName = 'MANIKANDAN S'
 export const fullName = 'MANIKANDAN S'
 
 const [introFirst, ...introRest] = introName.split(' ')

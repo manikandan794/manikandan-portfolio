@@ -737,6 +737,14 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
     }
   }, [done, open])
 
+  // Scale first line cleanly to fit long names like "MANIKANDAN" centred inside the 1000-unit viewBox
+  const firstLen = Math.max(1, SPLASH_NAME.first.length)
+  const firstFontSize = firstLen > 6 ? Math.max(108, Math.round(1240 / firstLen)) : 300
+  const firstY = firstLen > 6 ? 210 : 255
+  const lastLen = Math.max(1, SPLASH_NAME.last.length)
+  const lastFontSize = lastLen > 6 ? Math.max(108, Math.round(1240 / lastLen)) : 196
+  const lastY = firstLen > 6 ? 392 : 424
+
   if (done) return null
 
   return (
@@ -795,19 +803,19 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
 
           {/* Outlines come from the letters' silhouettes, so overlapping shapes inside a letter never show */}
           <g clipPath={`url(#${wipeId})`} filter='url(#ea-ink-outline)' textAnchor='middle'>
-            <text x={500} y={255} fontSize={300} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
+            <text x={500} y={firstY} fontSize={firstFontSize} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
               {SPLASH_NAME.first.toUpperCase()}
             </text>
-            <text x={500} y={424} fontSize={196} letterSpacing='0.02em' fill='var(--color-ea-page)'>
+            <text x={500} y={lastY} fontSize={lastFontSize} letterSpacing='0.02em' fill='var(--color-ea-page)'>
               {SPLASH_NAME.last.toUpperCase()}
             </text>
           </g>
 
           <g clipPath={`url(#${clipId})`} textAnchor='middle'>
-            <text x={500} y={255} fontSize={300} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
+            <text x={500} y={firstY} fontSize={firstFontSize} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
               {SPLASH_NAME.first.toUpperCase()}
             </text>
-            <text x={500} y={424} fontSize={196} letterSpacing='0.02em' fill='var(--color-ea-page)'>
+            <text x={500} y={lastY} fontSize={lastFontSize} letterSpacing='0.02em' fill='var(--color-ea-page)'>
               {SPLASH_NAME.last.toUpperCase()}
             </text>
           </g>
