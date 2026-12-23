@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ea-page: #f6f4f0;
+  --color-ea-accent: #ff4829;
+  --color-ea-ink: #171412;
+  --color-ea-muted: #77716e;
+  --color-ea-paper: #efe9df;
+  --color-ea-sheet: #fbf9f5;
+
+  --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-ea-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-ea-mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+  --font-henry-mono: 'Courier Prime', 'IBM Plex Mono', ui-monospace, monospace;
+
+  --color-background: #f6f4f0;
+  --color-foreground: #171412;
+  --color-card: #fbf9f5;
+  --color-card-foreground: #171412;
+  --color-popover: #fbf9f5;
+  --color-popover-foreground: #171412;
+  --color-primary: #ff4829;
+  --color-primary-foreground: #f6f4f0;
+  --color-secondary: #efe9df;
+  --color-secondary-foreground: #171412;
+  --color-muted: #efe9df;
+  --color-muted-foreground: #77716e;
+  --color-accent: #ff4829;
+  --color-accent-foreground: #f6f4f0;
+  --color-border: rgb(23 20 18 / 0.14);
+  --color-input: rgb(23 20 18 / 0.22);
+  --color-ring: #ff4829;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+    background-color: var(--color-ea-page);
+    color: var(--color-ea-ink);
+    font-family: var(--font-ea-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-ea-page);
+    color: var(--color-ea-ink);
+    overflow-x: clip;
+  }
+}
+
+/* Native CSS scrollspy with progressive fallback via .target-current */
+.portfolio-sticky-nav-list {
+  scroll-target-group: auto;
+}
+
+.portfolio-sticky-link[aria-current='true'],
+.portfolio-sticky-link.target-current {
+  color: var(--color-ea-accent);
+}
+
+.portfolio-sticky-link[aria-current='true'] .portfolio-sticky-dot,
+.portfolio-sticky-link.target-current .portfolio-sticky-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* State-aware sticky header wrapper */
+.portfolio-sticky-shell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.portfolio-section-wrap {
+  width: min(calc(100vw - 32px), 1440px);
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .portfolio-section-wrap {
+    width: min(calc(100vw - 48px), 1440px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .portfolio-section-wrap {
+    width: min(calc(100vw - 80px), 1440px);
+  }
+}
+
+/* Keep wordmark "MANIKANDAN S" clearly separated as two words and sized cleanly across breakpoints */
+.ea-nav-logo,
+.portfolio-brand-wordmark {
+  word-spacing: 0.14em;
+}
+
+.portfolio-brand-wordmark {
+  font-size: clamp(14px, 4vw, 20px);
+}
+
+.ea-hero .ea-nav-logo {
+  font-size: clamp(14.5px, 4.3vw, 24px);
+}
+
+@media (max-width: 419px) {
+  .ea-hero .ea-nav-logo {
+    justify-self: start;
+  }
+
+  .ea-hero .ea-nav-link {
+    font-size: clamp(10.5px, 3vw, 12px);
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (min-width: 640px) {
+  .ea-hero .ea-nav {
+    --ea-nav-gap: clamp(12px, 2vw, 22px);
+  }
+
+  .ea-hero .ea-nav-logo {
+    font-size: clamp(18px, 21 * var(--ea-nav-u), 26px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ea-hero .ea-nav {
+    --ea-nav-gap: clamp(22px, 40 * var(--ea-nav-u), 56px);
+  }
+
+  .ea-hero .ea-nav-logo {
+    font-size: clamp(21px, 24 * var(--ea-nav-u), 27px);
+  }
+}
+
+/* Keep longer postmark name ("MANIKANDAN S") crisp inside the round envelope postmark */
+.ea-hero .ea-postmark {
+  font-size: 1.9cqw;
+  letter-spacing: 0.1em;
+  padding-inline: 10%;
+  text-align: center;
+}
+
+/* Center portrait & its beige backdrop card symmetrically on mobile & portrait tablets, and size MANI / KANDAN S */
+@media (max-width: 1023px), (max-aspect-ratio: 5/4) {
+  .ea-hero .ea-name-first {
+    font-size: 29cqw;
+  }
+
+  .ea-hero .ea-name-last {
+    font-size: 15.8cqw;
+    letter-spacing: 0.012em;
+  }
+
+  .ea-hero .ea-figure::after {
+    width: 78cqw;
+    margin: 3cqw auto 0;
+  }
+
+  .ea-hero .ea-portrait {
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+  }
+}
+
+/* Desktop hero portrait & MANI / KANDAN S layered typography */
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .ea-hero .ea-canvas {
+    --ea-head: calc(30 * var(--ea-u));
+    --ea-portrait-max: max(766 * var(--ea-u), 660px);
+    --ea-portrait-left: max(100cqw - 965 * var(--ea-u), 240px);
+    --ea-last-top: calc(var(--ea-top) + 250 * var(--ea-u));
+    --ea-last-base: calc(var(--ea-top) + 392 * var(--ea-u));
+  }
+
+  .ea-hero .ea-name-last {
+    font-size: calc(176 * var(--ea-u));
+    letter-spacing: 0.015em;
+  }
+
+  .ea-hero .ea-pad-inner {
+    padding-left: max(
+      120 * var(--ea-u),
+      var(--ea-portrait-left) + var(--ea-portrait-h) * 1122 / 1402 - 620 * var(--ea-u) + 14px + 20 * var(--ea-u)
+    );
+  }
+}
+

@@ -1,0 +1,46 @@
+# Logs
+logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies & build output
+node_modules
+node_modules/
+dist
+dist/
+dist-ssr
+*.local
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+.vercel
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Confidential documents, backups, temporary files, archives & internal reports
+**/qspiders-training-offer.pdf
+qspiders-training-offer.pdf
+S_Manikandan_Interview_Resume*.pdf
+_private_backups/
+*.bak
+*.tmp
+*.temp
+*.zip
+SECURITY_REPORT.md
+**/SECURITY_REPORT.md

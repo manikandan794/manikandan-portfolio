@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Gemini API">
+    <defs><linearGradient id="ga" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4285F4"/><stop offset=".55" stop-color="#6B74E8"/><stop offset="1" stop-color="#9B72CB"/></linearGradient></defs>
+    <path fill="url(#ga)" d="M12 2c.7 5.1 4.9 9.3 10 10-5.1.7-9.3 4.9-10 10-.7-5.1-4.9-9.3-10-10 5.1-.7 9.3-4.9 10-10Z"/>
+    <circle cx="19" cy="5" r="2.1" fill="#141416"/>
+  </svg>

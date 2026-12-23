@@ -1,0 +1,341 @@
+export type CertificateCategory = 'Achievements' | 'Certifications' | 'Participation'
+
+export interface CertificateMetadata {
+  id: string
+  priority: number
+  title: string
+  issuer: string
+  eventName: string
+  achievement: string
+  issueDate: string
+  year: string
+  category: CertificateCategory
+  thumbnailPath: string
+  highResPath: string
+  originalDownloadPath: string
+  originalFileName: string
+  verificationUrl?: string
+  aspectRatio: number
+  tag: string
+  drop: number
+  explanation: string
+  details: string[]
+}
+
+export const CERTIFICATE_CATEGORIES: Array<'All' | CertificateCategory> = [
+  'All',
+  'Achievements',
+  'Certifications',
+  'Participation',
+]
+
+export const CERTIFICATES_GALLERY_DATA: CertificateMetadata[] = [
+  {
+    id: 'srm-gcici-project-expo-first',
+    priority: 1,
+    title: 'First Place — GCICI 2026 Project Expo',
+    issuer: 'SRM Institute of Science and Technology (SRMIST), Kattankulathur',
+    eventName: 'Global Colloquium on Intelligent Computing and Innovation (GCICI 2026)',
+    achievement: 'First Place (₹5,000 Prize · RRASE Hostel Management System)',
+    issueDate: '21–25 September 2026',
+    year: '2026',
+    category: 'Achievements',
+    thumbnailPath: '/certificates/thumbnails/srm-gcici-project-expo-first.webp',
+    highResPath: '/certificates/processed/srm-gcici-project-expo-first.webp',
+    originalDownloadPath: '/certificates/originals/SRM-GCICI-2026-Project-Expo-First-Prize.png',
+    originalFileName: 'SRM-GCICI-2026-Project-Expo-First-Prize.png',
+    aspectRatio: 1.4144,
+    tag: '1st Prize',
+    drop: 0,
+    explanation:
+      "Awarded First Place and a ₹5,000 prize at the GCICI 2026 Project Expo hosted by SRMIST Kattankulathur in collaboration with the University of Wollongong and Queen's University Belfast. Demonstrated the RRASE Hostel Management System, automating attendance with facial recognition alongside room allocation and daily mess eligibility tracking. Highlighted full-stack delivery across React, FastAPI, SQL databases, and computer vision.",
+    details: [
+      'Event: GCICI 2026 Project Expo',
+      'Award: First Place (₹5,000)',
+      'ID: SRMIST-KTR-GCICI-PROJECTEXPO-2026-001',
+    ],
+  },
+  {
+    id: 'crescent-arcane-code-canvas-second',
+    priority: 2,
+    title: 'Second Place — Code Canvas (ARCANE 2K26)',
+    issuer: 'B.S. Abdur Rahman Crescent Institute of Science and Technology',
+    eventName: 'ARCANE 2K26 — National Level Technical Symposium',
+    achievement: 'Second Place · Code Canvas',
+    issueDate: '28 October 2026',
+    year: '2026',
+    category: 'Achievements',
+    thumbnailPath: '/certificates/thumbnails/crescent-arcane-code-canvas-second.webp',
+    highResPath: '/certificates/processed/crescent-arcane-code-canvas-second.webp',
+    originalDownloadPath: '/certificates/originals/Crescent-ARCANE-2K26-Code-Canvas-Second-Place.jpeg',
+    originalFileName: 'Crescent-ARCANE-2K26-Code-Canvas-Second-Place.jpeg',
+    aspectRatio: 1.3959,
+    tag: '2nd Place',
+    drop: 0.08,
+    explanation:
+      'Secured Second Place in the Code Canvas event at ARCANE 2K26, a National Level Technical Symposium conducted by the Department of CSE (ACM & CSEA) at B.S. Abdur Rahman Crescent Institute of Science and Technology. Presented structured UI architecture and rapid frontend execution under competitive evaluation. Reflects precision in responsive layout, visual hierarchy, and clean interface implementation.',
+    details: [
+      'Event: ARCANE 2K26 · Code Canvas',
+      'Award: Second Place',
+      'Date: 28 October 2026',
+    ],
+  },
+  {
+    id: 'rrase-avenir-free-fire-winner',
+    priority: 3,
+    title: 'Winner — AVENIR 2K26 Free Fire Tournament',
+    issuer: 'RRASE College of Engineering, Padappai',
+    eventName: 'AVENIR 2K26 — Intercollegiate National Level Symposium',
+    achievement: 'Winner (First Place)',
+    issueDate: '11 February 2026',
+    year: '2026',
+    category: 'Achievements',
+    thumbnailPath: '/certificates/thumbnails/rrase-avenir-free-fire-winner.webp',
+    highResPath: '/certificates/processed/rrase-avenir-free-fire-winner.webp',
+    originalDownloadPath: '/certificates/originals/RRASE-AVENIR-2K26-Free-Fire-Winner.jpeg',
+    originalFileName: 'RRASE-AVENIR-2K26-Free-Fire-Winner.jpeg',
+    aspectRatio: 1.4474,
+    tag: 'Winner',
+    drop: 0.03,
+    explanation:
+      "Won First Place in the Free Fire competitive event at AVENIR 2K26, an intercollegiate national symposium hosted by the Department of Management Studies at RRASE College of Engineering. Coordinated squad tactics, crisp real-time callouts, and rapid decision-making against competing college teams. Highlights composure under pressure, situational awareness, and disciplined team coordination.",
+    details: [
+      'Event: AVENIR 2K26 Symposium',
+      'Award: Winner (Free Fire)',
+      'Date: 11 February 2026',
+    ],
+  },
+  {
+    id: 'nxtwave-intro-databases-sql',
+    priority: 4,
+    title: 'Introduction to Databases (SQL)',
+    issuer: 'NxtWave CCBP 4.0 Academy',
+    eventName: 'CCBP 4.0 Academy Technical Certification',
+    achievement: 'Verified Course Completion · SQL',
+    issueDate: '26 September 2026',
+    year: '2026',
+    category: 'Certifications',
+    thumbnailPath: '/certificates/thumbnails/nxtwave-intro-databases-sql.webp',
+    highResPath: '/certificates/processed/nxtwave-intro-databases-sql.webp',
+    originalDownloadPath: '/certificates/originals/NxtWave-Introduction-to-Databases-SQL.pdf',
+    originalFileName: 'NxtWave-Introduction-to-Databases-SQL.pdf',
+    verificationUrl: 'https://certificates.ccbp.in/academy/introduction-to-databases?id=YZMQIWAFZB',
+    aspectRatio: 1.4139,
+    tag: 'SQL · Verified',
+    drop: -0.02,
+    explanation:
+      'Completed Introduction to Databases at NxtWave CCBP 4.0 Academy with verified credentialing in relational data modeling, SQL queries, joins, and aggregations. Directly underpins the PostgreSQL and SQLite schemas built into RRASE Hostel Management, RRASE College AI Chatbot, and PathPilot AI. Confirms hands-on command over structured relational persistence and query accuracy.',
+    details: [
+      'Issuer: NxtWave CCBP 4.0 Academy',
+      'Skill: SQL & Relational Databases',
+      'Credential ID: YZMQIWAFZB',
+    ],
+  },
+  {
+    id: 'nxtwave-responsive-website',
+    priority: 5,
+    title: 'Build Your Own Responsive Website',
+    issuer: 'NxtWave CCBP 4.0 Academy',
+    eventName: 'CCBP 4.0 Academy Technical Certification',
+    achievement: 'Verified Course Completion · Bootstrap & Flexbox',
+    issueDate: '05 August 2026',
+    year: '2026',
+    category: 'Certifications',
+    thumbnailPath: '/certificates/thumbnails/nxtwave-responsive-website.webp',
+    highResPath: '/certificates/processed/nxtwave-responsive-website.webp',
+    originalDownloadPath: '/certificates/originals/NxtWave-Build-Your-Own-Responsive-Website.pdf',
+    originalFileName: 'NxtWave-Build-Your-Own-Responsive-Website.pdf',
+    verificationUrl: 'https://certificates.ccbp.in/academy/build-your-own-responsive-website?id=IKKKHALEYO',
+    aspectRatio: 1.4139,
+    tag: 'Responsive Web',
+    drop: 0.06,
+    explanation:
+      "Earned verified completion in NxtWave CCBP 4.0 Academy's Build Your Own Responsive Website course, covering CSS Flexbox layouts, Bootstrap grid systems, and cross-viewport breakpoints. Applied these principles in Bootstrap and responsive frontend interfaces across full-stack student and civic portals. Demonstrates reliable multi-screen layout control across mobile, tablet, and desktop breakpoints.",
+    details: [
+      'Issuer: NxtWave CCBP 4.0 Academy',
+      'Skills: Bootstrap, CSS Flexbox',
+      'Credential ID: IKKKHALEYO',
+    ],
+  },
+  {
+    id: 'nxtwave-static-website',
+    priority: 6,
+    title: 'Build Your Own Static Website',
+    issuer: 'NxtWave CCBP 4.0 Academy',
+    eventName: 'CCBP 4.0 Academy Technical Certification',
+    achievement: 'Verified Course Completion · HTML, CSS & Bootstrap',
+    issueDate: '03 August 2026',
+    year: '2026',
+    category: 'Certifications',
+    thumbnailPath: '/certificates/thumbnails/nxtwave-static-website.webp',
+    highResPath: '/certificates/processed/nxtwave-static-website.webp',
+    originalDownloadPath: '/certificates/originals/NxtWave-Build-Your-Own-Static-Website.pdf',
+    originalFileName: 'NxtWave-Build-Your-Own-Static-Website.pdf',
+    verificationUrl: 'https://certificates.ccbp.in/academy/static-website?id=XFDFNKEBLB',
+    aspectRatio: 1.4148,
+    tag: 'HTML & CSS',
+    drop: 0.01,
+    explanation:
+      'Completed Build Your Own Static Website through NxtWave CCBP 4.0 Academy, grounding semantic HTML5 markup, CSS3 styling cascades, and foundational Bootstrap layouts. Strengthened hand-coded frontend craftsmanship prior to adopting React, Vite, and Tailwind CSS workflows. Reflects clear understanding of document structure, box-model layout, and accessible UI styling.',
+    details: [
+      'Issuer: NxtWave CCBP 4.0 Academy',
+      'Skills: HTML5, CSS3, Bootstrap',
+      'Credential ID: XFDFNKEBLB',
+    ],
+  },
+  {
+    id: 'samsung-iot-completion',
+    priority: 7,
+    title: 'Internet of Things — Samsung Innovation Campus',
+    issuer: 'Samsung Innovation Campus · ESSCI',
+    eventName: 'Samsung Innovation Campus Technical Training Programme',
+    achievement: 'Certificate of Completion (7-Month Cohort)',
+    issueDate: '11 July 2025 – 10 February 2026',
+    year: '2026',
+    category: 'Certifications',
+    thumbnailPath: '/certificates/thumbnails/samsung-iot-completion.webp',
+    highResPath: '/certificates/processed/samsung-iot-completion.webp',
+    originalDownloadPath: '/certificates/originals/Samsung-Innovation-Campus-IoT-Completion.jpeg',
+    originalFileName: 'Samsung-Innovation-Campus-IoT-Completion.jpeg',
+    aspectRatio: 1.436,
+    tag: 'IoT · Samsung',
+    drop: 0.09,
+    explanation:
+      'Completed the seven-month Internet of Things specialization under Samsung Innovation Campus and the Electronics Sector Skills Council of India (ESSCI). Connected ECE electronics principles with embedded sensors, device messaging, and end-to-end IoT system design. Complements full-stack software engineering with practical hardware-to-cloud architectural literacy.',
+    details: [
+      'Issuer: Samsung Innovation Campus & ESSCI',
+      'Duration: 11/07/2025 – 10/02/2026',
+      'Certificate No: SIC20803',
+    ],
+  },
+  {
+    id: 'nxtwave-xpm-fundamentals',
+    priority: 8,
+    title: 'XPM 4.0 Fundamentals — Performance Mindset',
+    issuer: 'NxtWave CCBP 4.0 Academy',
+    eventName: 'CCBP 4.0 Academy Exponential Performance Mindset',
+    achievement: 'Verified Course Completion',
+    issueDate: '07 November 2026',
+    year: '2026',
+    category: 'Certifications',
+    thumbnailPath: '/certificates/thumbnails/nxtwave-xpm-fundamentals.webp',
+    highResPath: '/certificates/processed/nxtwave-xpm-fundamentals.webp',
+    originalDownloadPath: '/certificates/originals/NxtWave-XPM-4-0-Fundamentals.pdf',
+    originalFileName: 'NxtWave-XPM-4-0-Fundamentals.pdf',
+    verificationUrl: 'https://certificates.ccbp.in/academy/xpm-4-0-fundamentals?id=JAXLSAFGKG',
+    aspectRatio: 1.413,
+    tag: 'XPM 4.0',
+    drop: -0.01,
+    explanation:
+      'Earned completion in XPM 4.0 Fundamentals from NxtWave CCBP 4.0 Academy, focusing on personal identity, integrity, goal setting, and structured priority execution. Reinforces consistent self-directed study alongside B.E. ECE coursework (9.13 CGPA), department leadership, and multi-project shipping. Demonstrates disciplined habits for sustained engineering growth.',
+    details: [
+      'Issuer: NxtWave CCBP 4.0 Academy',
+      'Focus: Integrity, Goals & Priorities',
+      'Credential ID: JAXLSAFGKG',
+    ],
+  },
+  {
+    id: 'code-ai-7-hackathon-participation',
+    priority: 9,
+    title: 'CODE-AI 7 — State Level AI Hackathon',
+    issuer: 'aaga Tech Pvt. Ltd. · Crescent Innovation & Incubation Council',
+    eventName: 'CODE-AI 7, Tamil Nadu State Level AI Hackathon',
+    achievement: 'Certificate of Participation',
+    issueDate: '20 December 2026',
+    year: '2026',
+    category: 'Participation',
+    thumbnailPath: '/certificates/thumbnails/code-ai-7-hackathon-participation.webp',
+    highResPath: '/certificates/processed/code-ai-7-hackathon-participation.webp',
+    originalDownloadPath: '/certificates/originals/Aaga-CODE-AI-7-Hackathon-Participation.jpeg',
+    originalFileName: 'Aaga-CODE-AI-7-Hackathon-Participation.jpeg',
+    aspectRatio: 1.4579,
+    tag: 'AI Hackathon',
+    drop: 0.05,
+    explanation:
+      'Participated in CODE-AI 7, the Tamil Nadu State Level AI Hackathon organized by aaga Tech Pvt. Ltd. at Crescent Innovation & Incubation Council, Vandalur, Chennai. Worked under live hackathon constraints to design, integrate, and pitch applied AI problem-solving prototypes. Sharpens fast architectural scoping, API wiring, and team collaboration under tight deadlines.',
+    details: [
+      'Event: CODE-AI 7 AI Hackathon',
+      'Venue: Crescent Institute, Vandalur',
+      'Date: 20 December 2026',
+    ],
+  },
+  {
+    id: 'srm-gcici-hackathon-participation',
+    priority: 10,
+    title: 'GCICI 2026 — International Hackathon',
+    issuer: 'SRM Institute of Science and Technology (SRMIST), Kattankulathur',
+    eventName: 'Global Colloquium on Intelligent Computing and Innovation (GCICI 2026)',
+    achievement: 'Certificate of Participation',
+    issueDate: '21–25 September 2026',
+    year: '2026',
+    category: 'Participation',
+    thumbnailPath: '/certificates/thumbnails/srm-gcici-hackathon-participation.webp',
+    highResPath: '/certificates/processed/srm-gcici-hackathon-participation.webp',
+    originalDownloadPath: '/certificates/originals/SRM-GCICI-2026-Hackathon-Participation.png',
+    originalFileName: 'SRM-GCICI-2026-Hackathon-Participation.png',
+    aspectRatio: 1.4144,
+    tag: 'Intl. Hackathon',
+    drop: 0,
+    explanation:
+      "Completed active participation in the International Hackathon at GCICI 2026 hosted by SRMIST Kattankulathur alongside the University of Wollongong and Queen's University Belfast. Engineered and presented functional software solutions in a multi-institution collegiate environment. Strengthened team iteration, rapid debugging, and live technical evaluation.",
+    details: [
+      'Event: GCICI 2026 International Hackathon',
+      'Host: SRMIST, Kattankulathur',
+      'Date: 21–25 September 2026',
+    ],
+  },
+  {
+    id: 'zephoria-vibe-coding-participation',
+    priority: 11,
+    title: "Vibe Coding — ZEPHORIA'26 Symposium",
+    issuer: 'Vel Tech High Tech Dr. Rangarajan Dr. Sakunthala Engineering College',
+    eventName: "ZEPHORIA'26 — Department of CSE (AI & ML)",
+    achievement: 'Certificate of Participation · Vibe Coding',
+    issueDate: '8–9 October 2026',
+    year: '2026',
+    category: 'Participation',
+    thumbnailPath: '/certificates/thumbnails/zephoria-vibe-coding-participation.webp',
+    highResPath: '/certificates/processed/zephoria-vibe-coding-participation.webp',
+    originalDownloadPath: '/certificates/originals/Vel-Tech-ZEPHORIA-26-Vibe-Coding-Participation.pdf',
+    originalFileName: 'Vel-Tech-ZEPHORIA-26-Vibe-Coding-Participation.pdf',
+    verificationUrl:
+      'https://mywallet.profential.com/student/public/certificate/view/dab3e029-27c9-f111-bf5b-6045bd728e4b/18de6d43-7ca4-41b3-9d42-b715db6f1bd6/983f61c3-7bc1-f111-bf5b-6045bdcf096c',
+    aspectRatio: 1.2941,
+    tag: 'Vibe Coding',
+    drop: 0.07,
+    explanation:
+      "Participated in the Vibe Coding track at ZEPHORIA'26 organized by the Department of CSE (AI & ML) at Vel Tech High Tech Engineering College, Avadi, Chennai. Applied AI-assisted rapid engineering, prompt structuring, and live interface validation during timed rounds. Issued with a digitally verifiable Profential credential.",
+    details: [
+      "Event: ZEPHORIA'26 · Vibe Coding",
+      'Host: Vel Tech High Tech, Avadi',
+      'Date: 8–9 October 2026',
+    ],
+  },
+  {
+    id: 'zephoria-project-expo-participation',
+    priority: 12,
+    title: "Project Expo — ZEPHORIA'26 Symposium",
+    issuer: 'Vel Tech High Tech Dr. Rangarajan Dr. Sakunthala Engineering College',
+    eventName: "ZEPHORIA'26 — Department of CSE (AI & ML)",
+    achievement: 'Certificate of Participation · Project Expo',
+    issueDate: '8–9 October 2026',
+    year: '2026',
+    category: 'Participation',
+    thumbnailPath: '/certificates/thumbnails/zephoria-project-expo-participation.webp',
+    highResPath: '/certificates/processed/zephoria-project-expo-participation.webp',
+    originalDownloadPath: '/certificates/originals/Vel-Tech-ZEPHORIA-26-Project-Expo-Participation.pdf',
+    originalFileName: 'Vel-Tech-ZEPHORIA-26-Project-Expo-Participation.pdf',
+    verificationUrl:
+      'https://mywallet.profential.com/student/public/certificate/view/dab3e029-27c9-f111-bf5b-6045bd728e4b/18de6d43-7ca4-41b3-9d42-b715db6f1bd6/e28f3d22-77c1-f111-bf5b-6045bdcf096c',
+    aspectRatio: 1.2941,
+    tag: 'Project Expo',
+    drop: 0.02,
+    explanation:
+      "Exhibited full-stack project work at the ZEPHORIA'26 Project Expo hosted by the Department of CSE (AI & ML) at Vel Tech High Tech Engineering College, Avadi, Chennai. Presented system architecture, database integration, and live application workflows to external faculty evaluators. Strengthened technical storytelling and live product demonstration skills.",
+    details: [
+      "Event: ZEPHORIA'26 · Project Expo",
+      'Host: Vel Tech High Tech, Avadi',
+      'Date: 8–9 October 2026',
+    ],
+  },
+]

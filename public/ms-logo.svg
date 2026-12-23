@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" role="img" aria-label="Manikandan S">
+<rect width="64" height="64" rx="9" fill="#141416"/>
+<path fill="#F3F3F1" d="M4 44V20H10L19 31L28 20H34V44H28V30L19 41L10 30V44Z"/>
+<path fill="#FF5035" d="M59 20V26H44C41 26 41 29 44 29H52C63 29 63 44 52 44H36V38H52C55 38 55 35 52 35H44C33 35 33 20 44 20Z"/>
+</svg>
