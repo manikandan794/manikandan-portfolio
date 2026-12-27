@@ -93,65 +93,62 @@ export function printResume(): void {
   </head>
   <body>
     ${pageImagesMarkup}
-    <script>
-      (function () {
-        var printed = false;
-        var imgs = Array.prototype.slice.call(document.querySelectorAll('img'));
-        var loaded = 0;
-        function runPrint() {
-          if (printed) return;
-          printed = true;
-          window.focus();
-          window.print();
-        }
-        function checkDone() {
-          loaded += 1;
-          if (loaded >= imgs.length) {
-            setTimeout(runPrint, 60);
-          }
-        }
-        if (imgs.length === 0) {
-          window.parent.postMessage('resume-print-fallback', '*');
-          return;
-        }
-        imgs.forEach(function (img) {
-          if (img.complete && img.naturalWidth > 0) {
-            checkDone();
-          } else {
-            img.addEventListener('load', checkDone, { once: true });
-            img.addEventListener('error', function () {
-              window.parent.postMessage('resume-print-fallback', '*');
-            }, { once: true });
-          }
-        });
-      })();
-    </script>
   </body>
 </html>`
 
-  const handleFallbackMessage = (event: MessageEvent) => {
-    if (event.data === 'resume-print-fallback') {
-      window.removeEventListener('message', handleFallbackMessage)
-      cleanupPrintFrame()
-      window.open(RESUME_ASSETS.pdf.href, '_blank', 'noopener,noreferrer')
-    }
+  const handleFallback = () => {
+    cleanupPrintFrame()
+    window.open(RESUME_ASSETS.pdf.href, '_blank', 'noopener,noreferrer')
   }
 
-  window.addEventListener('message', handleFallbackMessage)
-  document.body.appendChild(frame)
-  activePrintFrame = frame
-
-  frame.contentWindow?.addEventListener(
-    'afterprint',
+  frame.addEventListener(
+    'load',
     () => {
-      window.removeEventListener('message', handleFallbackMessage)
-      cleanupPrintFrame()
+      const win = frame.contentWindow
+      const doc = frame.contentDocument
+      if (!win || !doc) {
+        handleFallback()
+        return
+      }
+
+      const imgs = Array.from(doc.querySelectorAll('img'))
+      if (imgs.length === 0) {
+        handleFallback()
+        return
+      }
+
+      let printed = false
+      const runPrint = () => {
+        if (printed || activePrintFrame !== frame) return
+        printed = true
+        win.focus()
+        win.print()
+      }
+
+      let loaded = 0
+      const onLoad = () => {
+        loaded += 1
+        if (loaded >= imgs.length) {
+          window.setTimeout(runPrint, 60)
+        }
+      }
+
+      win.addEventListener('afterprint', cleanupPrintFrame, { once: true })
+
+      imgs.forEach((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+          onLoad()
+        } else {
+          img.addEventListener('load', onLoad, { once: true })
+          img.addEventListener('error', handleFallback, { once: true })
+        }
+      })
     },
     { once: true }
   )
 
-  activePrintCleanupTimer = window.setTimeout(() => {
-    window.removeEventListener('message', handleFallbackMessage)
-    cleanupPrintFrame()
-  }, 120_000)
+  document.body.appendChild(frame)
+  activePrintFrame = frame
+
+  activePrintCleanupTimer = window.setTimeout(cleanupPrintFrame, 120_000)
 }
