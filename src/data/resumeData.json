@@ -1,0 +1,172 @@
+{
+  "personal": {
+    "name": "MANIKANDAN S",
+    "targetTitle": "Full Stack Developer Intern",
+    "phone": "+91 93420 55029",
+    "phoneHref": "tel:+919342055029",
+    "email": "manimuki143kc@gmail.com",
+    "emailHref": "mailto:manimuki143kc@gmail.com",
+    "location": "Tamil Nadu, India",
+    "links": [
+      {
+        "label": "Portfolio",
+        "display": "manikandan28.vercel.app",
+        "url": "https://manikandan28.vercel.app/"
+      },
+      {
+        "label": "LinkedIn",
+        "display": "linkedin.com/in/manikandan2006",
+        "url": "https://www.linkedin.com/in/manikandan2006/"
+      },
+      {
+        "label": "GitHub",
+        "display": "github.com/manikandan794",
+        "url": "https://github.com/manikandan794"
+      }
+    ]
+  },
+  "summary": "Electronics and Communication Engineering undergraduate with a foundation in Python, SQL, HTML and CSS. Experienced in building full-stack applications through AI-assisted development, including API integration, databases and deployment. Led a five-member hackathon team and secured first prize at the SRM University Project Expo. Seeking a Full Stack Developer Internship to strengthen software engineering skills and contribute to practical software solutions.",
+  "skills": [
+    {
+      "category": "Core Programming & Web Skills",
+      "items": "Python, SQL, HTML5, CSS3"
+    },
+    {
+      "category": "AI-Assisted Project Technologies",
+      "items": "React, TypeScript, FastAPI, Flask, Tailwind CSS, Bootstrap, REST APIs, WebSockets"
+    },
+    {
+      "category": "Databases Used",
+      "items": "SQLite, PostgreSQL, MySQL"
+    },
+    {
+      "category": "AI Integration",
+      "items": "Gemini API, Gemini Live, RAG"
+    },
+    {
+      "category": "Development & Deployment Tools",
+      "items": "Git, GitHub, VS Code, Google Antigravity, Vercel, Render, Cloudflare Tunnel"
+    },
+    {
+      "category": "Testing Tools Used in Projects",
+      "items": "Pytest, Vitest, Playwright, Lighthouse"
+    }
+  ],
+  "education": [
+    {
+      "institution": "RRASE College of Engineering",
+      "location": "Padappai, Chennai (Anna University)",
+      "period": "2024 – Expected June 2028",
+      "degree": "B.E. in Electronics and Communication Engineering",
+      "metric": "CGPA: 9.13/10"
+    },
+    {
+      "institution": "Pallivasal Higher Secondary School",
+      "location": "Mudukulathur, Tamil Nadu",
+      "period": "SSLC 2022 · HSC 2024",
+      "degree": "Higher Secondary Certificate (HSC): 81% (2024) | Secondary School Leaving Certificate (SSLC): 78% (2022)",
+      "metric": ""
+    }
+  ],
+  "projects": [
+    {
+      "name": "RRASE Hostel Management System",
+      "role": "",
+      "stack": "React, Vite, FastAPI, SQLAlchemy, PostgreSQL, SQLite, OpenCV",
+      "links": [
+        { "label": "Live Demo", "url": "https://rrase-hostel.vercel.app/" },
+        { "label": "GitHub", "url": "https://github.com/manikandan794/attenanace-management" }
+      ],
+      "bullets": [
+        "Built a digital hostel management portal for face-recognition attendance (InsightFace/OpenCV), room allocation, and automated daily mess attendance tracking.",
+        "Added maintenance complaint workflows, inventory management, and register-number role portals; won First Prize (₹5,000) at SRM GCICI Project Expo (Sep 2026)."
+      ]
+    },
+    {
+      "name": "Naam-Uzhavan — Team Captain, BRAIN2BRAND (5 members)",
+      "role": "",
+      "stack": "React, TypeScript, Tailwind CSS, FastAPI, Gemini Live, Open-Meteo",
+      "links": [
+        { "label": "GitHub", "url": "https://github.com/manikandan794/Naam-Uzhavan" }
+      ],
+      "bullets": [
+        "Led a five-member team to build a Tamil voice and text farming assistant supporting crop photo analysis, real-time Gemini Live WebSocket chat, and Open-Meteo forecasts.",
+        "Validated application workflows with 137 passing automated tests covering 76 frontend Vitest checks, 59 backend Pytest checks, and 2 Playwright end-to-end flows."
+      ]
+    },
+    {
+      "name": "UrbanGrid — Civic Complaint Management Portal",
+      "role": "",
+      "stack": "React, Tailwind CSS, FastAPI, SQLAlchemy, PostgreSQL, Gemini API",
+      "links": [
+        { "label": "GitHub", "url": "https://github.com/manikandan794/civic-incident-intelligence" }
+      ],
+      "bullets": [
+        "Engineered a civic incident reporting platform that flags potential duplicate complaints within a 50-metre radius and routes issues to relevant municipal wards.",
+        "Implemented role-based dashboards enabling residents, ward officers, and field staff to assign and track resolution status."
+      ]
+    },
+    {
+      "name": "PathPilot AI — Career Planning Assistant",
+      "role": "",
+      "stack": "React, TypeScript, Tailwind CSS, Node.js, FastAPI, PostgreSQL, Gemini API",
+      "links": [
+        { "label": "Live Demo", "url": "https://path-pilot-ai-pink.vercel.app/" }
+      ],
+      "bullets": [
+        "Developed an AI-assisted career planner providing role-based skill-gap analysis, structured learning roadmaps, and interactive progress tracking; awarded Second Prize at B.S. Abdur Rahman Crescent Institute."
+      ]
+    }
+  ],
+  "additionalProjects": [
+    {
+      "name": "AI Study & Coding Assistant",
+      "stack": "Flask, SQLite, Gemini API",
+      "link": { "label": "Live Demo", "url": "https://ai-study-coding-assistant.onrender.com/" }
+    },
+    {
+      "name": "RRASE College AI Chatbot",
+      "stack": "FastAPI, PostgreSQL, ChromaDB, RAG",
+      "link": { "label": "GitHub", "url": "https://github.com/manikandan794/RRASE-BOT" }
+    }
+  ],
+  "leadership": [
+    {
+      "role": "ECE Department Secretary",
+      "organization": "RRASE College of Engineering",
+      "period": "Current",
+      "bullets": [
+        "Coordinate departmental technical events and schedules in collaboration with faculty and student teams."
+      ]
+    },
+    {
+      "role": "Student Placement Coordinator",
+      "organization": "RRASE College of Engineering",
+      "period": "",
+      "bullets": [
+        "Support campus recruitment drives and communicate verified placement opportunities to students."
+      ]
+    }
+  ],
+  "achievements": [
+    "First Prize (₹5,000) — GCICI 2026 Project Expo, SRMIST Kattankulathur (RRASE Hostel Management System, Sep 2026).",
+    "Second Place — Code Canvas, ARCANE 2K26 National Level Technical Symposium, B.S. Abdur Rahman Crescent Institute (28 Oct 2026); Second Prize (₹1,000) for PathPilot AI.",
+    "Technical Event Participation — CODE-AI 7 Tamil Nadu State Level AI Hackathon (Dec 2026), SRM GCICI International Hackathon (Sep 2026), and ZEPHORIA'26 Vibe Coding & Project Expo (Oct 2026)."
+  ],
+  "training": [
+    {
+      "program": "NxtWave CCBP 4.0 Academy — Full-Stack Development Program",
+      "status": "Currently pursuing 3rd Growth Cycle",
+      "details": "Completed verified modules: Introduction to Databases (SQL), Build Your Own Responsive Website, Build Your Own Static Website, XPM 4.0 Fundamentals."
+    },
+    {
+      "program": "QSpiders — Professional Software Training",
+      "status": "Selected for Training (Expected commencement: 7th Semester)",
+      "details": ""
+    }
+  ],
+  "certifications": [
+    "Internet of Things — Samsung Innovation Campus & ESSCI (7-Month Cohort, Jul 2025 – Feb 2026).",
+    "Additional Verified Certifications: Introduction to Python; Digital Marketing."
+  ]
+}

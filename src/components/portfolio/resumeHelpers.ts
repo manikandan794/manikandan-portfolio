@@ -1,21 +1,6 @@
-export const RESUME_ASSETS = {
-  pdf: {
-    href: '/resume/Manikandan_Resume.pdf',
-    filename: 'Manikandan_Resume.pdf',
-  },
-  docx: {
-    href: '/resume/Manikandan_Resume.docx',
-    filename: 'Manikandan_Resume.docx',
-  },
-  txt: {
-    href: '/resume/Manikandan_Resume.txt',
-    filename: 'Manikandan_Resume.txt',
-  },
-  png: {
-    href: '/resume/Manikandan_Resume.png',
-    filename: 'Manikandan_Resume.png',
-  },
-} as const
+import resumeManifest from '../../data/resumeManifest.generated.json'
+
+export const RESUME_ASSETS = resumeManifest.assets
 
 export function triggerResumeDownload(href: string, filename: string): void {
   const link = document.createElement('a')
@@ -85,7 +70,7 @@ export function printResume(): void {
     </style>
   </head>
   <body>
-    <img id="resume-sheet" src="${imgSrc}" alt="S. Manikandan Resume" />
+    <img id="resume-sheet" src="${imgSrc}" alt="Manikandan S Resume" />
     <script>
       (function () {
         var printed = false;
