@@ -1,0 +1,84 @@
+MANIKANDAN S
+Full Stack Developer Intern
+Tamil Nadu, India | +91 93420 55029 | manimuki143kc@gmail.com
+Portfolio: https://manikandan28.vercel.app/ | LinkedIn: https://www.linkedin.com/in/manikandan2006/ | GitHub: https://github.com/manikandan794
+
+================================================================================
+PROFESSIONAL SUMMARY
+================================================================================
+Electronics and Communication Engineering undergraduate at RRASE College of Engineering (9.13 CGPA) with core foundations in Python, SQL, HTML5, and CSS3. Built full-stack applications through AI-assisted development spanning React, TypeScript, FastAPI, Express.js, relational databases, and REST/WebSocket APIs. Led a five-member hackathon team and won First Prize (₹5,000) at the SRMIST GCICI 2026 Project Expo, seeking a Full Stack Developer Internship to build reliable software systems.
+
+================================================================================
+TECHNICAL SKILLS
+================================================================================
+Core Skills (Independently Learned): Python, SQL, HTML5, CSS3
+AI-Assisted Project Technologies: React, TypeScript, Node.js, Express.js, FastAPI, SQLAlchemy, Tailwind CSS, Vite, Leaflet, InsightFace, OpenCV, REST APIs, WebSockets, SQLite, PostgreSQL, Gemini API, Gemini Live, Open-Meteo
+Development & Deployment Tools: Git, GitHub, VS Code, Google Antigravity, Vercel, Render, Docker
+Testing Tools Used in Projects: Pytest, Vitest, Playwright
+
+================================================================================
+EDUCATION
+================================================================================
+RRASE College of Engineering — Padappai, Chennai (Anna University) | 2024 – Expected June 2028
+B.E. in Electronics and Communication Engineering  |  CGPA: 9.13/10
+Pallivasal Higher Secondary School — Mudukulathur, Tamil Nadu | 2022 & 2024
+HSC (2024): 81%  |  SSLC (2022): 78%
+
+================================================================================
+PROJECT EXPERIENCE
+================================================================================
+RRASE Hostel Management System
+Technologies: React, Vite, FastAPI, SQLAlchemy, PostgreSQL, SQLite, InsightFace, OpenCV, Docker, Pytest
+Links: GitHub: https://github.com/manikandan794/attenanace-management | Live Demo: https://rrase-hostel.vercel.app/
+- Built a unified Boys and Girls hostel platform using register-number student identity, admin-controlled onboarding, and role-based access with forced first-login password updates.
+- Implemented InsightFace/OpenCV face-recognition attendance and mess verification alongside room allocation, maintenance complaints, inventory, leave/gate passes, and PDF/CSV/Excel reporting.
+- Structured SQLAlchemy models with Alembic migrations supporting SQLite locally and PostgreSQL in production; awarded First Prize (₹5,000) at SRMIST GCICI 2026 Project Expo.
+
+Naam-Uzhavan — Team Captain, BRAIN2BRAND (5 members)
+Technologies: React, TypeScript, Tailwind CSS, Vite, FastAPI, SQLAlchemy, SQLite, Gemini API, Gemini Live, Open-Meteo
+Links: GitHub: https://github.com/manikandan794/Naam-Uzhavan
+- Led a five-member team building a bilingual Tamil/English farming assistant featuring text chat, crop photo input, speech-to-text, Tamil TTS, and bidirectional Gemini Live WebSocket voice.
+- Integrated Open-Meteo village-level weather forecasts with scheduled IST Web Push advisories, government scheme discovery, and emergency helpline access backed by SQLite (WAL) and Alembic.
+- Maintained automated verification suites across 16 backend Pytest modules, 16 frontend Vitest test files, and a Playwright end-to-end test spec.
+
+UrbanGrid — Civic Complaint Management Platform
+Technologies: React, Vite, Tailwind CSS, Leaflet, FastAPI, SQLAlchemy, PostgreSQL, Gemini API, Pytest
+Links: GitHub: https://github.com/manikandan794/civic-incident-intelligence
+- Engineered a geospatial duplicate-detection engine combining a configurable 50-metre Haversine distance perimeter with Jaccard text similarity to prevent duplicate municipal tickets.
+- Built role-based complaint workflows for Citizen, Officer, and Worker accounts covering ward routing, field crew assignment, evidence reports, priority escalation, and resolution timelines.
+
+PathPilot AI — Career & Learning Platform
+Technologies: React, TypeScript, Tailwind CSS, Vite, Node.js, Express.js, Gemini API
+Links: GitHub: https://github.com/manikandan794/PathPilot-AI | Live Demo: https://path-pilot-ai-pink.vercel.app/
+- Developed full-stack Student, Employee, and Admin portals offering skill-gap analysis, ordered learning roadmaps across eight domains, interactive quizzes, and cross-domain career transitions.
+- Designed an Express.js AI service supporting Gemini API, local Ollama, and a deterministic fallback engine with JSON-based persistence.
+
+================================================================================
+LEADERSHIP EXPERIENCE
+================================================================================
+ECE Department Secretary — RRASE College of Engineering | Current
+- Coordinate departmental technical events and schedules in collaboration with faculty and student teams.
+Student Placement Coordinator — RRASE College of Engineering
+- Support campus recruitment drives and share verified placement updates and opportunities with students.
+
+================================================================================
+ACHIEVEMENTS
+================================================================================
+- First Prize (₹5,000) — GCICI 2026 Project Expo, SRMIST Kattankulathur (21–25 Sep 2026), for RRASE Hostel Management System. [Certificate Copy: https://manikandan28.vercel.app/certificates/originals/SRM-GCICI-2026-Project-Expo-First-Prize.png]
+- Second Place — Code Canvas, ARCANE 2K26 National Level Technical Symposium, B.S. Abdur Rahman Crescent Institute (28 Oct 2026). [Certificate Copy: https://manikandan28.vercel.app/certificates/originals/Crescent-ARCANE-2K26-Code-Canvas-Second-Place.jpeg]
+- Second Prize (₹1,000) — PathPilot AI, B.S. Abdur Rahman Crescent Institute of Science and Technology.
+
+================================================================================
+TRAINING AND CERTIFICATIONS
+================================================================================
+NxtWave CCBP 4.0 Academy — Full-Stack Development Program | Currently pursuing 3rd Growth Cycle
+  Structured learning track strengthening Python, SQL, HTML5, CSS3, and responsive web fundamentals.
+QSpiders — Professional Software Training | Selected (Expected commencement: 7th Semester)
+  Upcoming campus-selected training track focused on practical software development and industry readiness.
+
+Verified Certifications:
+- Introduction to Databases (SQL) — NxtWave CCBP 4.0 Academy (26 Sep 2026) [Verify (Issuer): https://certificates.ccbp.in/academy/introduction-to-databases?id=YZMQIWAFZB]
+- Build Your Own Responsive Website — NxtWave CCBP 4.0 Academy (05 Aug 2026) [Verify (Issuer): https://certificates.ccbp.in/academy/build-your-own-responsive-website?id=IKKKHALEYO]
+- Build Your Own Static Website — NxtWave CCBP 4.0 Academy (03 Aug 2026) [Verify (Issuer): https://certificates.ccbp.in/academy/static-website?id=XFDFNKEBLB]
+- XPM 4.0 Fundamentals — NxtWave CCBP 4.0 Academy (07 Nov 2026) [Verify (Issuer): https://certificates.ccbp.in/academy/xpm-4-0-fundamentals?id=JAXLSAFGKG]
+- Internet of Things — Samsung Innovation Campus & ESSCI (Cert No. SIC20803) (11 Jul 2025 – 10 Feb 2026) [Certificate Copy: https://manikandan28.vercel.app/certificates/originals/Samsung-Innovation-Campus-IoT-Completion.jpeg]

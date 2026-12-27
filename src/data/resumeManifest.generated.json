@@ -1,27 +1,32 @@
 {
-  "version": "ats-814ac290",
+  "version": "ats-f711c11c",
   "owner": "MANIKANDAN S",
   "targetTitle": "Full Stack Developer Intern",
+  "pageCount": 2,
+  "printPages": [
+    "/resume/ats-f711c11c/print-page-1.png",
+    "/resume/ats-f711c11c/print-page-2.png"
+  ],
   "assets": {
     "pdf": {
-      "href": "/resume/ats-814ac290/Manikandan_Resume.pdf",
+      "href": "/resume/ats-f711c11c/Manikandan_Resume.pdf",
       "filename": "Manikandan_Resume.pdf",
-      "sizeBytes": 95566
+      "sizeBytes": 98884
     },
     "docx": {
-      "href": "/resume/ats-814ac290/Manikandan_Resume.docx",
+      "href": "/resume/ats-f711c11c/Manikandan_Resume.docx",
       "filename": "Manikandan_Resume.docx",
-      "sizeBytes": 13695
+      "sizeBytes": 14484
     },
     "txt": {
-      "href": "/resume/ats-814ac290/Manikandan_Resume.txt",
+      "href": "/resume/ats-f711c11c/Manikandan_Resume.txt",
       "filename": "Manikandan_Resume.txt",
-      "sizeBytes": 6366
+      "sizeBytes": 7773
     },
     "png": {
-      "href": "/resume/ats-814ac290/Manikandan_Resume.png",
+      "href": "/resume/ats-f711c11c/Manikandan_Resume.png",
       "filename": "Manikandan_Resume.png",
-      "sizeBytes": 536491
+      "sizeBytes": 768247
     }
   }
 }

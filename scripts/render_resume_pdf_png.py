@@ -1,19 +1,20 @@
 import json
 import pathlib
 import sys
+from PIL import Image
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 import pymupdf
 
 PAGE_W, PAGE_H = A4  # 595.2756 x 841.8898 pt
-MARGIN_L = 36
-MARGIN_R = 36
-MARGIN_T = 28
-MARGIN_B = 24
+MARGIN_L = 42
+MARGIN_R = 42
+MARGIN_T = 40
+MARGIN_B = 40
 CONTENT_W = PAGE_W - MARGIN_L - MARGIN_R
 
 INK_DARK = HexColor("#111827")
@@ -22,6 +23,13 @@ INK_MUTED = HexColor("#4B5563")
 INK_LINK = HexColor("#1D4ED8")
 RULE_COLOR = HexColor("#CBD5E1")
 HEADER_RULE = HexColor("#111827")
+
+# Readable 10pt body typography per ATS review
+BODY_PT = 10.0
+BODY_LEAD = 13.6
+META_PT = 9.5
+META_LEAD = 12.6
+HEADING_PT = 11.0
 
 
 def register_fonts():
@@ -64,287 +72,335 @@ def wrap_lines(text, font_name, font_size, max_width):
     return lines
 
 
-def draw_inline_link(c, text, url, x, y, font_name, font_size, color=INK_LINK, underline=False):
-    w = stringWidth(text, font_name, font_size)
-    c.saveState()
-    c.setFont(font_name, font_size)
-    c.setFillColor(color)
-    c.drawString(x, y, text)
-    if underline:
-        c.setStrokeColor(color)
-        c.setLineWidth(0.55)
-        c.line(x, y - 1.3, x + w, y - 1.3)
-    c.restoreState()
-    c.linkURL(url, (x - 1, y - 2.5, x + w + 1, y + font_size + 1), relative=0)
-    return w
+class ResumePDFBuilder:
+    def __init__(self, pdf_path: pathlib.Path, data: dict):
+        self.c = canvas.Canvas(str(pdf_path), pagesize=A4)
+        self.c.setTitle(f"{data['personal']['name']} - Resume")
+        self.c.setAuthor(data["personal"]["name"])
+        self.c.setSubject(data["personal"]["targetTitle"])
+        self.page_num = 1
+        self.y = PAGE_H - MARGIN_T
 
+    def new_page(self):
+        self.c.showPage()
+        self.page_num += 1
+        self.y = PAGE_H - MARGIN_T
 
-def draw_section_heading(c, title, y):
-    y -= 6
-    c.setFont(FONT_BOLD, 9.6)
-    c.setFillColor(INK_DARK)
-    c.drawString(MARGIN_L, y, title)
-    c.setStrokeColor(RULE_COLOR)
-    c.setLineWidth(0.75)
-    c.line(MARGIN_L, y - 3.2, PAGE_W - MARGIN_R, y - 3.2)
-    return y - 13.5
+    def ensure_space(self, needed: float):
+        if self.y - needed < MARGIN_B:
+            self.new_page()
 
+    def draw_link(self, text, url, x, y, font_name, font_size, color=INK_LINK, underline=True):
+        w = stringWidth(text, font_name, font_size)
+        self.c.saveState()
+        self.c.setFont(font_name, font_size)
+        self.c.setFillColor(color)
+        self.c.drawString(x, y, text)
+        if underline:
+            self.c.setStrokeColor(color)
+            self.c.setLineWidth(0.55)
+            self.c.line(x, y - 1.3, x + w, y - 1.3)
+        self.c.restoreState()
+        self.c.linkURL(url, (x - 1, y - 2.5, x + w + 1, y + font_size + 1), relative=0)
+        return w
 
-def draw_wrapped_paragraph(c, text, x, y, max_width, font_name, font_size, leading, color=INK_BODY):
-    c.setFont(font_name, font_size)
-    c.setFillColor(color)
-    lines = wrap_lines(text, font_name, font_size, max_width)
-    for idx, line in enumerate(lines):
-        c.drawString(x, y, line)
-        if idx < len(lines) - 1:
-            y -= leading
-    return y
+    def section_heading(self, title: str, min_content_after: float = 34.0):
+        # Keep heading with at least its first content block
+        self.ensure_space(28 + min_content_after)
+        self.y -= 9
+        self.c.setFont(FONT_BOLD, HEADING_PT)
+        self.c.setFillColor(INK_DARK)
+        self.c.drawString(MARGIN_L, self.y, title)
+        self.c.setStrokeColor(RULE_COLOR)
+        self.c.setLineWidth(0.85)
+        self.c.line(MARGIN_L, self.y - 3.6, PAGE_W - MARGIN_R, self.y - 3.6)
+        self.y -= 17.5
 
+    def paragraph(self, text: str, font_name=FONT_REG, font_size=BODY_PT, leading=BODY_LEAD, color=INK_BODY, x=MARGIN_L, max_w=CONTENT_W):
+        lines = wrap_lines(text, font_name, font_size, max_w)
+        needed = len(lines) * leading
+        self.ensure_space(needed)
+        self.c.setFont(font_name, font_size)
+        self.c.setFillColor(color)
+        for idx, line in enumerate(lines):
+            self.c.drawString(x, self.y, line)
+            self.y -= leading
 
-def draw_bullet(c, text, x, y, max_width, font_name, font_size, leading, color=INK_BODY):
-    bullet_char = "•"
-    indent = 10
-    c.setFont(FONT_BOLD, font_size)
-    c.setFillColor(INK_DARK)
-    c.drawString(x + 1, y, bullet_char)
-    y_end = draw_wrapped_paragraph(
-        c, text, x + indent, y, max_width - indent, font_name, font_size, leading, color
-    )
-    return y_end - leading
+    def bullet(self, text: str, font_size=BODY_PT, leading=BODY_LEAD, trailing_link=None):
+        indent = 12
+        max_w = CONTENT_W - indent
+        lines = wrap_lines(text, FONT_REG, font_size, max_w)
+        needed = len(lines) * leading + 2
+        self.ensure_space(needed)
+        self.c.setFont(FONT_BOLD, font_size)
+        self.c.setFillColor(INK_DARK)
+        self.c.drawString(MARGIN_L + 1, self.y, "•")
+        self.c.setFont(FONT_REG, font_size)
+        self.c.setFillColor(INK_BODY)
+        last_line = ""
+        last_y = self.y
+        for idx, line in enumerate(lines):
+            last_line = line
+            last_y = self.y
+            self.c.drawString(MARGIN_L + indent, self.y, line)
+            self.y -= leading
+
+        if trailing_link:
+            prefix = " ["
+            suffix = "]"
+            lw = stringWidth(prefix + trailing_link["label"] + suffix, FONT_REG, META_PT)
+            end_x = MARGIN_L + indent + stringWidth(last_line, FONT_REG, font_size)
+            if end_x + lw <= PAGE_W - MARGIN_R:
+                lx = end_x
+                ly = last_y
+            else:
+                self.ensure_space(leading)
+                lx = MARGIN_L + indent
+                ly = self.y
+                self.y -= META_LEAD
+            self.c.setFont(FONT_REG, META_PT)
+            self.c.setFillColor(INK_MUTED)
+            self.c.drawString(lx, ly, prefix)
+            lx += stringWidth(prefix, FONT_REG, META_PT)
+            lx += self.draw_link(trailing_link["label"], trailing_link["url"], lx, ly, FONT_BOLD, META_PT, underline=True)
+            self.c.setFont(FONT_REG, META_PT)
+            self.c.setFillColor(INK_MUTED)
+            self.c.drawString(lx, ly, suffix)
+        self.y -= 2.5
+
+    def labeled_line(self, label: str, items: str):
+        full_text = f"{label}: {items}"
+        label_prefix = f"{label}: "
+        # Wrap while keeping bold label at start of line 1
+        words = items.split()
+        lines = []
+        lw = stringWidth(label_prefix, FONT_BOLD, BODY_PT)
+        cur = ""
+        first = True
+        for w in words:
+            cand = w if not cur else f"{cur} {w}"
+            avail = CONTENT_W - lw if first else CONTENT_W
+            if stringWidth(cand, FONT_REG, BODY_PT) <= avail:
+                cur = cand
+            else:
+                lines.append((first, cur))
+                first = False
+                cur = w
+        if cur:
+            lines.append((first, cur))
+        self.ensure_space(len(lines) * BODY_LEAD + 2)
+        for is_first, txt in lines:
+            if is_first:
+                self.c.setFont(FONT_BOLD, BODY_PT)
+                self.c.setFillColor(INK_DARK)
+                self.c.drawString(MARGIN_L, self.y, label_prefix)
+                self.c.setFont(FONT_REG, BODY_PT)
+                self.c.setFillColor(INK_BODY)
+                self.c.drawString(MARGIN_L + lw, self.y, txt)
+            else:
+                self.c.setFont(FONT_REG, BODY_PT)
+                self.c.setFillColor(INK_BODY)
+                self.c.drawString(MARGIN_L, self.y, txt)
+            self.y -= BODY_LEAD
+        self.y -= 2.0
+
+    def save(self):
+        self.c.showPage()
+        self.c.save()
+        return self.page_num, self.y
 
 
 def render_pdf(data: dict, pdf_path: pathlib.Path):
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
-    c = canvas.Canvas(str(pdf_path), pagesize=A4)
-    c.setTitle(f"{data['personal']['name']} - Resume")
-    c.setAuthor(data["personal"]["name"])
-    c.setSubject(data["personal"]["targetTitle"])
-
-    y = PAGE_H - MARGIN_T
+    b = ResumePDFBuilder(pdf_path, data)
     personal = data["personal"]
 
-    # 1. Name & Target Title
-    c.setFont(FONT_BOLD, 17.5)
-    c.setFillColor(INK_DARK)
-    c.drawString(MARGIN_L, y - 14, personal["name"])
+    # 1. Header — Name and Target Title on separate lines
+    b.c.setFont(FONT_BOLD, 20.0)
+    b.c.setFillColor(INK_DARK)
+    b.c.drawString(MARGIN_L, b.y - 16, personal["name"])
+    b.y -= 32.5
 
-    title_str = personal["targetTitle"]
-    c.setFont(FONT_BOLD, 10.5)
-    c.setFillColor(INK_MUTED)
-    title_w = stringWidth(title_str, FONT_BOLD, 10.5)
-    c.drawString(PAGE_W - MARGIN_R - title_w, y - 12.5, title_str)
+    b.c.setFont(FONT_BOLD, 11.5)
+    b.c.setFillColor(INK_MUTED)
+    b.c.drawString(MARGIN_L, b.y, personal["targetTitle"])
+    b.y -= 15.5
 
-    y -= 27.5
-    # Contact line 1: Location | Phone | Email
+    # Contact line 1
     cx = MARGIN_L
-    c.setFont(FONT_REG, 8.7)
-    c.setFillColor(INK_BODY)
+    b.c.setFont(FONT_REG, 9.6)
+    b.c.setFillColor(INK_BODY)
     loc_txt = f"{personal['location']}   |   {personal['phone']}   |   "
-    c.drawString(cx, y, loc_txt)
-    cx += stringWidth(loc_txt, FONT_REG, 8.7)
-    cx += draw_inline_link(c, personal["email"], personal["emailHref"], cx, y, FONT_REG, 8.7, underline=True)
+    b.c.drawString(cx, b.y, loc_txt)
+    cx += stringWidth(loc_txt, FONT_REG, 9.6)
+    b.draw_link(personal["email"], personal["emailHref"], cx, b.y, FONT_REG, 9.6, underline=True)
+    b.y -= 13.5
 
-    y -= 12.2
-    # Contact line 2: Portfolio | LinkedIn | GitHub
+    # Contact line 2
     cx = MARGIN_L
     for idx, link in enumerate(personal["links"]):
         if idx > 0:
             sep = "   |   "
-            c.setFont(FONT_REG, 8.7)
-            c.setFillColor(INK_MUTED)
-            c.drawString(cx, y, sep)
-            cx += stringWidth(sep, FONT_REG, 8.7)
+            b.c.setFont(FONT_REG, 9.4)
+            b.c.setFillColor(INK_MUTED)
+            b.c.drawString(cx, b.y, sep)
+            cx += stringWidth(sep, FONT_REG, 9.4)
         prefix = f"{link['label']}: "
-        c.setFont(FONT_BOLD, 8.7)
-        c.setFillColor(INK_BODY)
-        c.drawString(cx, y, prefix)
-        cx += stringWidth(prefix, FONT_BOLD, 8.7)
-        cx += draw_inline_link(c, link["display"], link["url"], cx, y, FONT_REG, 8.7, underline=True)
+        b.c.setFont(FONT_BOLD, 9.4)
+        b.c.setFillColor(INK_BODY)
+        b.c.drawString(cx, b.y, prefix)
+        cx += stringWidth(prefix, FONT_BOLD, 9.4)
+        cx += b.draw_link(link["display"], link["url"], cx, b.y, FONT_REG, 9.4, underline=True)
 
-    y -= 6.5
-    c.setStrokeColor(HEADER_RULE)
-    c.setLineWidth(1.0)
-    c.line(MARGIN_L, y, PAGE_W - MARGIN_R, y)
-    y -= 6.5
+    b.y -= 8.0
+    b.c.setStrokeColor(HEADER_RULE)
+    b.c.setLineWidth(1.1)
+    b.c.line(MARGIN_L, b.y, PAGE_W - MARGIN_R, b.y)
+    b.y -= 10.0
 
     # 2. Professional Summary
-    y = draw_section_heading(c, "PROFESSIONAL SUMMARY", y)
-    y = draw_wrapped_paragraph(c, data["summary"], MARGIN_L, y, CONTENT_W, FONT_REG, 8.85, 11.2, INK_BODY)
-    y -= 7.5
+    b.section_heading("PROFESSIONAL SUMMARY", 42)
+    b.paragraph(data["summary"], FONT_REG, BODY_PT, BODY_LEAD, INK_BODY)
+    b.y -= 6.0
 
     # 3. Technical Skills
-    y = draw_section_heading(c, "TECHNICAL SKILLS", y)
+    b.section_heading("TECHNICAL SKILLS", 52)
     for skill in data["skills"]:
-        label = f"{skill['category']}: "
-        lw = stringWidth(label, FONT_BOLD, 8.7)
-        c.setFont(FONT_BOLD, 8.7)
-        c.setFillColor(INK_DARK)
-        c.drawString(MARGIN_L, y, label)
-        # Check if fits on single line
-        if lw + stringWidth(skill["items"], FONT_REG, 8.7) <= CONTENT_W:
-            c.setFont(FONT_REG, 8.7)
-            c.setFillColor(INK_BODY)
-            c.drawString(MARGIN_L + lw, y, skill["items"])
-            y -= 11.2
-        else:
-            y = draw_wrapped_paragraph(
-                c, skill["items"], MARGIN_L + lw, y, CONTENT_W - lw, FONT_REG, 8.7, 10.8, INK_BODY
-            )
-            y -= 11.2
-    y -= 2.5
+        b.labeled_line(skill["category"], skill["items"])
+    b.y -= 4.0
 
     # 4. Education
-    y = draw_section_heading(c, "EDUCATION", y)
+    b.section_heading("EDUCATION", 48)
     for edu in data["education"]:
-        inst_line = f"{edu['institution']} — {edu['location']}"
-        c.setFont(FONT_BOLD, 9.0)
-        c.setFillColor(INK_DARK)
-        c.drawString(MARGIN_L, y, inst_line)
-
-        pw = stringWidth(edu["period"], FONT_BOLD, 8.6)
-        c.setFont(FONT_BOLD, 8.6)
-        c.setFillColor(INK_MUTED)
-        c.drawString(PAGE_W - MARGIN_R - pw, y, edu["period"])
-
-        y -= 11.0
-        deg_line = edu["degree"]
-        c.setFont(FONT_REG, 8.65)
-        c.setFillColor(INK_BODY)
-        c.drawString(MARGIN_L, y, deg_line)
-        if edu.get("metric"):
-            mw = stringWidth(edu["metric"], FONT_BOLD, 8.65)
-            c.setFont(FONT_BOLD, 8.65)
-            c.setFillColor(INK_DARK)
-            c.drawString(PAGE_W - MARGIN_R - mw, y, edu["metric"])
-        y -= 12.2
-    y -= 1.5
+        b.ensure_space(28)
+        b.c.setFont(FONT_BOLD, 10.1)
+        b.c.setFillColor(INK_DARK)
+        b.c.drawString(MARGIN_L, b.y, edu["institution"])
+        pw = stringWidth(edu["period"], FONT_BOLD, META_PT)
+        b.c.setFont(FONT_BOLD, META_PT)
+        b.c.setFillColor(INK_MUTED)
+        b.c.drawString(PAGE_W - MARGIN_R - pw, b.y, edu["period"])
+        b.y -= 13.0
+        b.paragraph(edu["details"], FONT_REG, BODY_PT, BODY_LEAD, INK_BODY)
+        b.y -= 4.5
 
     # 5. Project Experience
-    y = draw_section_heading(c, "PROJECT EXPERIENCE", y)
+    b.section_heading("PROJECT EXPERIENCE", 80)
     for proj in data["projects"]:
-        cx = MARGIN_L
-        title_text = proj["name"]
-        if proj.get("role"):
-            title_text = f"{title_text} ({proj['role']})"
-        c.setFont(FONT_BOLD, 9.1)
-        c.setFillColor(INK_DARK)
-        c.drawString(cx, y, title_text)
+        # Estimate minimum block height so title + tech + first bullet stay together
+        tech_lines = wrap_lines(f"Technologies: {proj['stack']}", FONT_ITAL, META_PT, CONTENT_W)
+        first_bullet_lines = wrap_lines(proj["bullets"][0], FONT_REG, BODY_PT, CONTENT_W - 12)
+        min_keep = 16 + len(tech_lines) * META_LEAD + len(first_bullet_lines) * BODY_LEAD + 6
+        b.ensure_space(min_keep)
 
-        # Right-aligned clickable project links (drawn left-to-right for natural PDF reading order)
+        # Title + right-aligned links drawn left-to-right for natural reading order
+        b.c.setFont(FONT_BOLD, 10.4)
+        b.c.setFillColor(INK_DARK)
+        b.c.drawString(MARGIN_L, b.y, proj["name"])
+
         links = proj.get("links", [])
         sep = "  |  "
-        sw = stringWidth(sep, FONT_REG, 8.3)
-        total_links_w = sum(stringWidth(l["label"], FONT_BOLD, 8.3) for l in links) + max(0, len(links) - 1) * sw
-        lx = PAGE_W - MARGIN_R - total_links_w
-        for l_idx, lnk in enumerate(links):
-            if l_idx > 0:
-                c.setFont(FONT_REG, 8.3)
-                c.setFillColor(INK_MUTED)
-                c.drawString(lx, y, sep)
+        sw = stringWidth(sep, FONT_REG, META_PT)
+        total_w = sum(stringWidth(l["label"], FONT_BOLD, META_PT) for l in links) + max(0, len(links) - 1) * sw
+        lx = PAGE_W - MARGIN_R - total_w
+        for idx, lnk in enumerate(links):
+            if idx > 0:
+                b.c.setFont(FONT_REG, META_PT)
+                b.c.setFillColor(INK_MUTED)
+                b.c.drawString(lx, b.y, sep)
                 lx += sw
-            lx += draw_inline_link(c, lnk["label"], lnk["url"], lx, y, FONT_BOLD, 8.3, underline=True)
+            lx += b.draw_link(lnk["label"], lnk["url"], lx, b.y, FONT_BOLD, META_PT, underline=True)
+        b.y -= 12.8
 
-        y -= 10.6
-        c.setFont(FONT_ITAL, 8.35)
-        c.setFillColor(INK_MUTED)
-        c.drawString(MARGIN_L, y, f"Technologies: {proj['stack']}")
-        y -= 10.6
+        b.paragraph(f"Technologies: {proj['stack']}", FONT_ITAL, META_PT, META_LEAD, INK_MUTED)
+        b.y -= 2.5
 
         for bullet in proj["bullets"]:
-            y = draw_bullet(c, bullet, MARGIN_L, y, CONTENT_W, FONT_REG, 8.6, 10.4, INK_BODY)
-        y -= 2.2
-
-    if data.get("additionalProjects"):
-        c.setFont(FONT_BOLD, 8.6)
-        c.setFillColor(INK_DARK)
-        c.drawString(MARGIN_L, y, "Additional Deployed & Open-Source Projects:")
-        y -= 10.8
-        for ap in data["additionalProjects"]:
-            cx = MARGIN_L
-            c.setFont(FONT_BOLD, 8.55)
-            c.setFillColor(INK_DARK)
-            c.drawString(cx + 1, y, "•")
-            cx += 10
-            title_part = f"{ap['name']} "
-            c.setFont(FONT_BOLD, 8.55)
-            c.setFillColor(INK_DARK)
-            c.drawString(cx, y, title_part)
-            cx += stringWidth(title_part, FONT_BOLD, 8.55)
-            stack_part = f"({ap['stack']})"
-            c.setFont(FONT_REG, 8.5)
-            c.setFillColor(INK_BODY)
-            c.drawString(cx, y, stack_part)
-            # Right-aligned clickable link inside margins
-            lw = stringWidth(ap["link"]["label"], FONT_BOLD, 8.3)
-            draw_inline_link(
-                c,
-                ap["link"]["label"],
-                ap["link"]["url"],
-                PAGE_W - MARGIN_R - lw,
-                y,
-                FONT_BOLD,
-                8.3,
-                underline=True,
-            )
-            y -= 10.8
-        y -= 1.0
+            b.bullet(bullet, BODY_PT, BODY_LEAD)
+        b.y -= 6.5
 
     # 6. Leadership Experience
-    y = draw_section_heading(c, "LEADERSHIP EXPERIENCE", y)
+    b.section_heading("LEADERSHIP EXPERIENCE", 44)
     for item in data["leadership"]:
-        head = f"{item['role']} — {item['organization']}"
-        c.setFont(FONT_BOLD, 8.85)
-        c.setFillColor(INK_DARK)
-        c.drawString(MARGIN_L, y, head)
+        b.ensure_space(28)
+        b.c.setFont(FONT_BOLD, 10.1)
+        b.c.setFillColor(INK_DARK)
+        b.c.drawString(MARGIN_L, b.y, item["role"])
         if item.get("period"):
-            pw = stringWidth(item["period"], FONT_BOLD, 8.4)
-            c.setFont(FONT_BOLD, 8.4)
-            c.setFillColor(INK_MUTED)
-            c.drawString(PAGE_W - MARGIN_R - pw, y, item["period"])
-        y -= 10.5
+            pw = stringWidth(item["period"], FONT_BOLD, META_PT)
+            b.c.setFont(FONT_BOLD, META_PT)
+            b.c.setFillColor(INK_MUTED)
+            b.c.drawString(PAGE_W - MARGIN_R - pw, b.y, item["period"])
+        b.y -= 13.0
         for bullet in item["bullets"]:
-            y = draw_bullet(c, bullet, MARGIN_L, y, CONTENT_W, FONT_REG, 8.55, 10.2, INK_BODY)
-        y -= 1.0
+            b.bullet(bullet, BODY_PT, BODY_LEAD)
+        b.y -= 3.5
 
     # 7. Achievements
-    y = draw_section_heading(c, "ACHIEVEMENTS", y)
+    b.section_heading("ACHIEVEMENTS", 50)
     for ach in data["achievements"]:
-        y = draw_bullet(c, ach, MARGIN_L, y, CONTENT_W, FONT_REG, 8.55, 10.3, INK_BODY)
-    y -= 1.5
+        b.bullet(ach["text"], BODY_PT, BODY_LEAD, trailing_link=ach.get("link"))
+    b.y -= 4.0
 
-    # 8. Training & Certifications
-    y = draw_section_heading(c, "TRAINING AND CERTIFICATIONS", y)
+    # 8. Training and Certifications
+    b.section_heading("TRAINING AND CERTIFICATIONS", 64)
     for tr in data["training"]:
-        head = f"{tr['program']}  |  {tr['status']}"
-        c.setFont(FONT_BOLD, 8.65)
-        c.setFillColor(INK_DARK)
-        c.drawString(MARGIN_L, y, head)
-        y -= 10.4
-        if tr.get("details"):
-            y = draw_wrapped_paragraph(c, tr["details"], MARGIN_L + 10, y, CONTENT_W - 10, FONT_REG, 8.45, 10.1, INK_BODY)
-            y -= 10.8
+        b.ensure_space(28)
+        b.c.setFont(FONT_BOLD, 10.0)
+        b.c.setFillColor(INK_DARK)
+        b.c.drawString(MARGIN_L, b.y, f"{tr['program']}  |  {tr['status']}")
+        b.y -= 12.6
+        if tr.get("detail"):
+            b.paragraph(tr["detail"], FONT_REG, 9.7, 12.4, INK_BODY, x=MARGIN_L + 12, max_w=CONTENT_W - 12)
+            b.y -= 4.5
+
+    b.y -= 2.5
+    b.c.setFont(FONT_BOLD, 10.0)
+    b.c.setFillColor(INK_DARK)
+    b.ensure_space(22)
+    b.c.drawString(MARGIN_L, b.y, "Verified Certifications:")
+    b.y -= 13.5
+
     for cert in data["certifications"]:
-        y = draw_bullet(c, cert, MARGIN_L, y, CONTENT_W, FONT_REG, 8.45, 10.1, INK_BODY)
+        cert_text = f"{cert['name']} ({cert['date']})"
+        b.bullet(cert_text, 9.8, 12.6, trailing_link={"label": cert["linkKind"], "url": cert["url"]})
 
-    print(f"Final Y cursor position: {y:.2f} pt (bottom margin: {MARGIN_B} pt)")
-    if y < MARGIN_B:
-        raise RuntimeError(f"Resume content overflowed single A4 page! final y={y:.2f} < {MARGIN_B}")
-
-    c.showPage()
-    c.save()
+    pages, final_y = b.save()
+    print(f"PDF pages={pages}, final_y={final_y:.2f} pt (bottom margin: {MARGIN_B} pt)")
+    if pages > 2:
+        raise RuntimeError(f"Resume exceeded 2 A4 pages! Got {pages} pages.")
 
 
 def render_png(pdf_path: pathlib.Path, png_path: pathlib.Path):
     doc = pymupdf.open(str(pdf_path))
-    if len(doc) != 1:
-        raise RuntimeError(f"Expected 1 PDF page, got {len(doc)}")
-    page = doc[0]
-    # 200+ DPI clean crisp A4 PNG (~1655 x 2340 px)
-    zoom = 2.78
-    pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
-    png_path.parent.mkdir(parents=True, exist_ok=True)
-    pix.save(str(png_path))
+    zoom = 2.4
+    images = []
+    page_paths = []
+    for idx, page in enumerate(doc, 1):
+        pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
+        img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+        images.append(img)
+        page_out = png_path.parent / f"print-page-{idx}.png"
+        img.save(str(page_out), optimize=True)
+        page_paths.append(str(page_out))
     doc.close()
+
+    png_path.parent.mkdir(parents=True, exist_ok=True)
+    if len(images) == 1:
+        images[0].save(str(png_path), optimize=True)
+    else:
+        gap = 28
+        bg_color = (233, 222, 210)
+        total_w = max(im.width for im in images)
+        total_h = sum(im.height for im in images) + gap * (len(images) - 1)
+        stitched = Image.new("RGB", (total_w, total_h), bg_color)
+        cy = 0
+        for im in images:
+            stitched.paste(im, (0, cy))
+            cy += im.height + gap
+        stitched.save(str(png_path), optimize=True)
+    print(f"PRINT_PAGES={len(page_paths)}")
+    print(f"Rendered {len(images)} page(s) to PNG: {png_path} ({images[0].width}x{images[0].height} per page)")
 
 
 if __name__ == "__main__":
@@ -354,4 +410,3 @@ if __name__ == "__main__":
     resume_data = json.loads(data_path.read_text(encoding="utf-8"))
     render_pdf(resume_data, out_pdf)
     render_png(out_pdf, out_png)
-    print("Generated PDF & PNG successfully:", out_pdf, out_png)

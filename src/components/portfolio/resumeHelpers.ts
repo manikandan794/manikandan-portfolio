@@ -45,7 +45,16 @@ export function printResume(): void {
   frame.style.opacity = '0'
   frame.style.pointerEvents = 'none'
 
-  const imgSrc = `${window.location.origin}${RESUME_ASSETS.png.href}`
+  const pages = resumeManifest.printPages?.length
+    ? resumeManifest.printPages
+    : [RESUME_ASSETS.png.href]
+  const pageImagesMarkup = pages
+    .map(
+      (pageHref, idx) =>
+        `<div class="resume-print-page"><img src="${window.location.origin}${pageHref}" alt="Manikandan S Resume page ${idx + 1}" /></div>`
+    )
+    .join('\n')
+
   frame.srcdoc = `<!doctype html>
 <html>
   <head>
@@ -61,32 +70,60 @@ export function printResume(): void {
         padding: 0;
         background: #ffffff;
       }
+      .resume-print-page {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        padding: 0;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+      .resume-print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
       img {
         display: block;
         width: 100%;
-        height: auto;
-        page-break-after: avoid;
+        height: 100%;
+        object-fit: contain;
       }
     </style>
   </head>
   <body>
-    <img id="resume-sheet" src="${imgSrc}" alt="Manikandan S Resume" />
+    ${pageImagesMarkup}
     <script>
       (function () {
         var printed = false;
+        var imgs = Array.prototype.slice.call(document.querySelectorAll('img'));
+        var loaded = 0;
         function runPrint() {
           if (printed) return;
           printed = true;
           window.focus();
           window.print();
         }
-        var img = document.getElementById('resume-sheet');
-        if (img && img.complete && img.naturalWidth > 0) {
-          setTimeout(runPrint, 60);
-        } else if (img) {
-          img.addEventListener('load', function () { setTimeout(runPrint, 60); }, { once: true });
-          img.addEventListener('error', function () { window.parent.postMessage('resume-print-fallback', '*'); }, { once: true });
+        function checkDone() {
+          loaded += 1;
+          if (loaded >= imgs.length) {
+            setTimeout(runPrint, 60);
+          }
         }
+        if (imgs.length === 0) {
+          window.parent.postMessage('resume-print-fallback', '*');
+          return;
+        }
+        imgs.forEach(function (img) {
+          if (img.complete && img.naturalWidth > 0) {
+            checkDone();
+          } else {
+            img.addEventListener('load', checkDone, { once: true });
+            img.addEventListener('error', function () {
+              window.parent.postMessage('resume-print-fallback', '*');
+            }, { once: true });
+          }
+        });
       })();
     </script>
   </body>

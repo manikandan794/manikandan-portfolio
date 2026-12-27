@@ -29,14 +29,15 @@ const MUTED_COLOR = '4B5563'
 const LINK_COLOR = '1D4ED8'
 const RULE_COLOR = 'CBD5E1'
 
-// A4 width 11906 twips minus left+right margins (680 * 2) = 10546 twips right tab stop
-const A4_RIGHT_TAB = 10546
+// A4 width 11906 twips minus left+right margins (840 * 2 = 1680) = 10226 twips right tab stop
+const A4_RIGHT_TAB = 10226
 
 function buildPlainText(data) {
   const { personal } = data
   const lines = []
 
-  lines.push(`${personal.name} | ${personal.targetTitle}`)
+  lines.push(personal.name)
+  lines.push(personal.targetTitle)
   lines.push(`${personal.location} | ${personal.phone} | ${personal.email}`)
   lines.push(personal.links.map((l) => `${l.label}: ${l.url}`).join(' | '))
   lines.push('')
@@ -59,15 +60,14 @@ function buildPlainText(data) {
 
   addSection('EDUCATION')
   for (const edu of data.education) {
-    lines.push(`${edu.institution} — ${edu.location} | ${edu.period}`)
-    lines.push(edu.metric ? `${edu.degree} | ${edu.metric}` : edu.degree)
+    lines.push(`${edu.institution} | ${edu.period}`)
+    lines.push(edu.details)
   }
   lines.push('')
 
   addSection('PROJECT EXPERIENCE')
   for (const proj of data.projects) {
-    const header = proj.role ? `${proj.name} (${proj.role})` : proj.name
-    lines.push(`${header}`)
+    lines.push(proj.name)
     lines.push(`Technologies: ${proj.stack}`)
     lines.push(`Links: ${proj.links.map((l) => `${l.label}: ${l.url}`).join(' | ')}`)
     for (const bullet of proj.bullets) {
@@ -75,19 +75,11 @@ function buildPlainText(data) {
     }
     lines.push('')
   }
-  if (data.additionalProjects?.length) {
-    lines.push(
-      `Additional Projects: ${data.additionalProjects
-        .map((ap) => `${ap.name} (${ap.stack}) — ${ap.link.label}: ${ap.link.url}`)
-        .join(' | ')}`
-    )
-    lines.push('')
-  }
 
   addSection('LEADERSHIP EXPERIENCE')
   for (const item of data.leadership) {
     const period = item.period ? ` | ${item.period}` : ''
-    lines.push(`${item.role} — ${item.organization}${period}`)
+    lines.push(`${item.role}${period}`)
     for (const bullet of item.bullets) {
       lines.push(`- ${bullet}`)
     }
@@ -96,25 +88,28 @@ function buildPlainText(data) {
 
   addSection('ACHIEVEMENTS')
   for (const ach of data.achievements) {
-    lines.push(`- ${ach}`)
+    const linkPart = ach.link ? ` [${ach.link.label}: ${ach.link.url}]` : ''
+    lines.push(`- ${ach.text}${linkPart}`)
   }
   lines.push('')
 
   addSection('TRAINING AND CERTIFICATIONS')
   for (const tr of data.training) {
     lines.push(`${tr.program} | ${tr.status}`)
-    if (tr.details) {
-      lines.push(`  ${tr.details}`)
+    if (tr.detail) {
+      lines.push(`  ${tr.detail}`)
     }
   }
+  lines.push('')
+  lines.push('Verified Certifications:')
   for (const cert of data.certifications) {
-    lines.push(`- ${cert}`)
+    lines.push(`- ${cert.name} (${cert.date}) [${cert.linkKind}: ${cert.url}]`)
   }
 
   return `${lines.join('\n').trim()}\n`
 }
 
-function makeHyperlink(text, url, size = 18, bold = false) {
+function makeHyperlink(text, url, size = 19, bold = false) {
   return new ExternalHyperlink({
     link: url,
     children: [
@@ -132,7 +127,8 @@ function makeHyperlink(text, url, size = 18, bold = false) {
 
 function sectionHeading(title) {
   return new Paragraph({
-    spacing: { before: 120, after: 55 },
+    keepNext: true,
+    spacing: { before: 170, after: 80 },
     border: {
       bottom: { color: RULE_COLOR, style: BorderStyle.SINGLE, size: 6, space: 2 },
     },
@@ -140,7 +136,7 @@ function sectionHeading(title) {
       new TextRun({
         text: title,
         font: DOCX_FONT,
-        size: 19,
+        size: 22,
         bold: true,
         color: DARK_COLOR,
       }),
@@ -148,14 +144,20 @@ function sectionHeading(title) {
   })
 }
 
-function bulletParagraph(text, size = 17.5) {
+function bulletParagraph(text, trailingLink = null, size = 20) {
+  const children = [
+    new TextRun({ text: '•  ', font: DOCX_FONT, size, bold: true, color: DARK_COLOR }),
+    new TextRun({ text, font: DOCX_FONT, size, color: BODY_COLOR }),
+  ]
+  if (trailingLink) {
+    children.push(new TextRun({ text: ' [', font: DOCX_FONT, size: 19, color: MUTED_COLOR }))
+    children.push(makeHyperlink(trailingLink.label, trailingLink.url, 19, true))
+    children.push(new TextRun({ text: ']', font: DOCX_FONT, size: 19, color: MUTED_COLOR }))
+  }
   return new Paragraph({
-    spacing: { before: 15, after: 25, line: 225 },
-    indent: { left: 200, hanging: 140 },
-    children: [
-      new TextRun({ text: '•  ', font: DOCX_FONT, size, bold: true, color: DARK_COLOR }),
-      new TextRun({ text, font: DOCX_FONT, size, color: BODY_COLOR }),
-    ],
+    spacing: { before: 20, after: 45, line: 260 },
+    indent: { left: 240, hanging: 160 },
+    children,
   })
 }
 
@@ -163,24 +165,29 @@ async function buildDocxBuffer(data) {
   const { personal } = data
   const children = []
 
-  // Header: Name + Right-aligned Target Role
+  // Header: Name and Target Role on separate lines
   children.push(
     new Paragraph({
-      spacing: { before: 0, after: 30 },
-      tabStops: [{ type: TabStopType.RIGHT, position: A4_RIGHT_TAB }],
+      spacing: { before: 0, after: 35 },
       children: [
         new TextRun({
           text: personal.name,
           font: DOCX_FONT,
-          size: 34,
+          size: 40,
           bold: true,
           color: DARK_COLOR,
         }),
-        new TextRun({ text: '\t', font: DOCX_FONT, size: 20 }),
+      ],
+    })
+  )
+  children.push(
+    new Paragraph({
+      spacing: { before: 0, after: 65 },
+      children: [
         new TextRun({
           text: personal.targetTitle,
           font: DOCX_FONT,
-          size: 20,
+          size: 23,
           bold: true,
           color: MUTED_COLOR,
         }),
@@ -191,37 +198,35 @@ async function buildDocxBuffer(data) {
   // Contact line 1
   children.push(
     new Paragraph({
-      spacing: { before: 0, after: 20 },
+      spacing: { before: 0, after: 30 },
       children: [
         new TextRun({
           text: `${personal.location}   |   ${personal.phone}   |   `,
           font: DOCX_FONT,
-          size: 17.5,
+          size: 19,
           color: BODY_COLOR,
         }),
-        makeHyperlink(personal.email, personal.emailHref, 17.5),
+        makeHyperlink(personal.email, personal.emailHref, 19),
       ],
     })
   )
 
-  // Contact line 2 (clickable external profile URLs)
+  // Contact line 2
   const linkRuns = []
   personal.links.forEach((lnk, idx) => {
     if (idx > 0) {
-      linkRuns.push(
-        new TextRun({ text: '   |   ', font: DOCX_FONT, size: 17.5, color: MUTED_COLOR })
-      )
+      linkRuns.push(new TextRun({ text: '   |   ', font: DOCX_FONT, size: 19, color: MUTED_COLOR }))
     }
     linkRuns.push(
-      new TextRun({ text: `${lnk.label}: `, font: DOCX_FONT, size: 17.5, bold: true, color: BODY_COLOR })
+      new TextRun({ text: `${lnk.label}: `, font: DOCX_FONT, size: 19, bold: true, color: BODY_COLOR })
     )
-    linkRuns.push(makeHyperlink(lnk.display, lnk.url, 17.5))
+    linkRuns.push(makeHyperlink(lnk.display, lnk.url, 19))
   })
   children.push(
     new Paragraph({
-      spacing: { before: 0, after: 65 },
+      spacing: { before: 0, after: 100 },
       border: {
-        bottom: { color: DARK_COLOR, style: BorderStyle.SINGLE, size: 8, space: 4 },
+        bottom: { color: DARK_COLOR, style: BorderStyle.SINGLE, size: 8, space: 6 },
       },
       children: linkRuns,
     })
@@ -231,8 +236,8 @@ async function buildDocxBuffer(data) {
   children.push(sectionHeading('PROFESSIONAL SUMMARY'))
   children.push(
     new Paragraph({
-      spacing: { before: 15, after: 45, line: 230 },
-      children: [new TextRun({ text: data.summary, font: DOCX_FONT, size: 17.5, color: BODY_COLOR })],
+      spacing: { before: 20, after: 60, line: 265 },
+      children: [new TextRun({ text: data.summary, font: DOCX_FONT, size: 20, color: BODY_COLOR })],
     })
   )
 
@@ -241,10 +246,10 @@ async function buildDocxBuffer(data) {
   for (const skill of data.skills) {
     children.push(
       new Paragraph({
-        spacing: { before: 12, after: 20, line: 220 },
+        spacing: { before: 15, after: 38, line: 255 },
         children: [
-          new TextRun({ text: `${skill.category}: `, font: DOCX_FONT, size: 17.5, bold: true, color: DARK_COLOR }),
-          new TextRun({ text: skill.items, font: DOCX_FONT, size: 17.5, color: BODY_COLOR }),
+          new TextRun({ text: `${skill.category}: `, font: DOCX_FONT, size: 20, bold: true, color: DARK_COLOR }),
+          new TextRun({ text: skill.items, font: DOCX_FONT, size: 20, color: BODY_COLOR }),
         ],
       })
     )
@@ -255,35 +260,20 @@ async function buildDocxBuffer(data) {
   for (const edu of data.education) {
     children.push(
       new Paragraph({
-        spacing: { before: 20, after: 10 },
+        keepNext: true,
+        spacing: { before: 28, after: 15 },
         tabStops: [{ type: TabStopType.RIGHT, position: A4_RIGHT_TAB }],
         children: [
-          new TextRun({
-            text: `${edu.institution} — ${edu.location}`,
-            font: DOCX_FONT,
-            size: 18,
-            bold: true,
-            color: DARK_COLOR,
-          }),
-          new TextRun({ text: '\t', font: DOCX_FONT, size: 17 }),
-          new TextRun({ text: edu.period, font: DOCX_FONT, size: 17, bold: true, color: MUTED_COLOR }),
+          new TextRun({ text: edu.institution, font: DOCX_FONT, size: 20.5, bold: true, color: DARK_COLOR }),
+          new TextRun({ text: '\t', font: DOCX_FONT, size: 19 }),
+          new TextRun({ text: edu.period, font: DOCX_FONT, size: 19, bold: true, color: MUTED_COLOR }),
         ],
       })
     )
-    const degreeChildren = [
-      new TextRun({ text: edu.degree, font: DOCX_FONT, size: 17.5, color: BODY_COLOR }),
-    ]
-    if (edu.metric) {
-      degreeChildren.push(new TextRun({ text: '\t', font: DOCX_FONT, size: 17.5 }))
-      degreeChildren.push(
-        new TextRun({ text: edu.metric, font: DOCX_FONT, size: 17.5, bold: true, color: DARK_COLOR })
-      )
-    }
     children.push(
       new Paragraph({
-        spacing: { before: 0, after: 35 },
-        tabStops: edu.metric ? [{ type: TabStopType.RIGHT, position: A4_RIGHT_TAB }] : [],
-        children: degreeChildren,
+        spacing: { before: 0, after: 55, line: 250 },
+        children: [new TextRun({ text: edu.details, font: DOCX_FONT, size: 20, color: BODY_COLOR })],
       })
     )
   }
@@ -291,35 +281,34 @@ async function buildDocxBuffer(data) {
   // Project Experience
   children.push(sectionHeading('PROJECT EXPERIENCE'))
   for (const proj of data.projects) {
-    const titleStr = proj.role ? `${proj.name} (${proj.role})` : proj.name
     const headerChildren = [
-      new TextRun({ text: titleStr, font: DOCX_FONT, size: 18, bold: true, color: DARK_COLOR }),
-      new TextRun({ text: '\t', font: DOCX_FONT, size: 16.5 }),
+      new TextRun({ text: proj.name, font: DOCX_FONT, size: 21, bold: true, color: DARK_COLOR }),
+      new TextRun({ text: '\t', font: DOCX_FONT, size: 19 }),
     ]
     proj.links.forEach((lnk, idx) => {
       if (idx > 0) {
-        headerChildren.push(
-          new TextRun({ text: '  |  ', font: DOCX_FONT, size: 16.5, color: MUTED_COLOR })
-        )
+        headerChildren.push(new TextRun({ text: '  |  ', font: DOCX_FONT, size: 19, color: MUTED_COLOR }))
       }
-      headerChildren.push(makeHyperlink(lnk.label, lnk.url, 16.5, true))
+      headerChildren.push(makeHyperlink(lnk.label, lnk.url, 19, true))
     })
 
     children.push(
       new Paragraph({
-        spacing: { before: 28, after: 8 },
+        keepNext: true,
+        spacing: { before: 55, after: 15 },
         tabStops: [{ type: TabStopType.RIGHT, position: A4_RIGHT_TAB }],
         children: headerChildren,
       })
     )
     children.push(
       new Paragraph({
-        spacing: { before: 0, after: 18 },
+        keepNext: true,
+        spacing: { before: 0, after: 30, line: 240 },
         children: [
           new TextRun({
             text: `Technologies: ${proj.stack}`,
             font: DOCX_FONT,
-            size: 16.5,
+            size: 19,
             italics: true,
             color: MUTED_COLOR,
           }),
@@ -327,40 +316,7 @@ async function buildDocxBuffer(data) {
       })
     )
     for (const bullet of proj.bullets) {
-      children.push(bulletParagraph(bullet, 17.2))
-    }
-  }
-
-  if (data.additionalProjects?.length) {
-    children.push(
-      new Paragraph({
-        spacing: { before: 20, after: 12 },
-        children: [
-          new TextRun({
-            text: 'Additional Deployed & Open-Source Projects:',
-            font: DOCX_FONT,
-            size: 17.5,
-            bold: true,
-            color: DARK_COLOR,
-          }),
-        ],
-      })
-    )
-    for (const ap of data.additionalProjects) {
-      children.push(
-        new Paragraph({
-          spacing: { before: 10, after: 18 },
-          indent: { left: 200, hanging: 140 },
-          tabStops: [{ type: TabStopType.RIGHT, position: A4_RIGHT_TAB }],
-          children: [
-            new TextRun({ text: '•  ', font: DOCX_FONT, size: 17.2, bold: true, color: DARK_COLOR }),
-            new TextRun({ text: `${ap.name} `, font: DOCX_FONT, size: 17.2, bold: true, color: DARK_COLOR }),
-            new TextRun({ text: `(${ap.stack})`, font: DOCX_FONT, size: 17, color: BODY_COLOR }),
-            new TextRun({ text: '\t', font: DOCX_FONT, size: 16.5 }),
-            makeHyperlink(ap.link.label, ap.link.url, 16.5, true),
-          ],
-        })
-      )
+      children.push(bulletParagraph(bullet, null, 20))
     }
   }
 
@@ -368,65 +324,79 @@ async function buildDocxBuffer(data) {
   children.push(sectionHeading('LEADERSHIP EXPERIENCE'))
   for (const item of data.leadership) {
     const leadRuns = [
-      new TextRun({
-        text: `${item.role} — ${item.organization}`,
-        font: DOCX_FONT,
-        size: 17.8,
-        bold: true,
-        color: DARK_COLOR,
-      }),
+      new TextRun({ text: item.role, font: DOCX_FONT, size: 20.5, bold: true, color: DARK_COLOR }),
     ]
     if (item.period) {
-      leadRuns.push(new TextRun({ text: '\t', font: DOCX_FONT, size: 16.5 }))
-      leadRuns.push(new TextRun({ text: item.period, font: DOCX_FONT, size: 16.5, bold: true, color: MUTED_COLOR }))
+      leadRuns.push(new TextRun({ text: '\t', font: DOCX_FONT, size: 19 }))
+      leadRuns.push(new TextRun({ text: item.period, font: DOCX_FONT, size: 19, bold: true, color: MUTED_COLOR }))
     }
     children.push(
       new Paragraph({
-        spacing: { before: 20, after: 12 },
+        keepNext: true,
+        spacing: { before: 35, after: 18 },
         tabStops: item.period ? [{ type: TabStopType.RIGHT, position: A4_RIGHT_TAB }] : [],
         children: leadRuns,
       })
     )
     for (const bullet of item.bullets) {
-      children.push(bulletParagraph(bullet, 17.2))
+      children.push(bulletParagraph(bullet, null, 20))
     }
   }
 
   // Achievements
   children.push(sectionHeading('ACHIEVEMENTS'))
   for (const ach of data.achievements) {
-    children.push(bulletParagraph(ach, 17.2))
+    children.push(bulletParagraph(ach.text, ach.link, 20))
   }
 
-  // Training & Certifications
+  // Training and Certifications
   children.push(sectionHeading('TRAINING AND CERTIFICATIONS'))
   for (const tr of data.training) {
     children.push(
       new Paragraph({
-        spacing: { before: 15, after: 10 },
+        keepNext: true,
+        spacing: { before: 30, after: 12 },
         children: [
           new TextRun({
             text: `${tr.program}  |  ${tr.status}`,
             font: DOCX_FONT,
-            size: 17.5,
+            size: 20,
             bold: true,
             color: DARK_COLOR,
           }),
         ],
       })
     )
-    if (tr.details) {
+    if (tr.detail) {
       children.push(
         new Paragraph({
-          spacing: { before: 0, after: 18 },
-          indent: { left: 180 },
-          children: [new TextRun({ text: tr.details, font: DOCX_FONT, size: 17, color: BODY_COLOR })],
+          spacing: { before: 0, after: 40, line: 250 },
+          indent: { left: 220 },
+          children: [new TextRun({ text: tr.detail, font: DOCX_FONT, size: 19.5, color: BODY_COLOR })],
         })
       )
     }
   }
+
+  children.push(
+    new Paragraph({
+      keepNext: true,
+      spacing: { before: 45, after: 20 },
+      children: [
+        new TextRun({
+          text: 'Verified Certifications:',
+          font: DOCX_FONT,
+          size: 20,
+          bold: true,
+          color: DARK_COLOR,
+        }),
+      ],
+    })
+  )
   for (const cert of data.certifications) {
-    children.push(bulletParagraph(cert, 17))
+    children.push(
+      bulletParagraph(`${cert.name} (${cert.date})`, { label: cert.linkKind, url: cert.url }, 19.6)
+    )
   }
 
   const doc = new Document({
@@ -437,7 +407,7 @@ async function buildDocxBuffer(data) {
         properties: {
           page: {
             size: { width: 11906, height: 16838 }, // Exact A4 in twips
-            margin: { top: 540, bottom: 480, left: 680, right: 680 },
+            margin: { top: 800, bottom: 760, left: 840, right: 840 },
           },
         },
         children,
@@ -469,7 +439,7 @@ async function main() {
   const docxBuffer = await buildDocxBuffer(data)
   fs.writeFileSync(stagedDocx, docxBuffer)
 
-  // 3. PDF + PNG via Python ReportLab & PyMuPDF
+  // 3. PDF + PNG (+ per-page print images) via Python ReportLab & PyMuPDF
   const pyRes = spawnSync('python', [PY_RENDERER, DATA_PATH, stagedPdf, stagedPng], {
     cwd: ROOT,
     stdio: 'inherit',
@@ -479,7 +449,12 @@ async function main() {
     throw new Error(`Python PDF/PNG generator failed with exit code ${pyRes.status}`)
   }
 
-  // 4. Compute deterministic content hash across all generated files + source JSON
+  const stagedPrintPages = fs
+    .readdirSync(stagingDir)
+    .filter((name) => /^print-page-\d+\.png$/.test(name))
+    .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
+
+  // 4. Deterministic content hash across source JSON and generated assets
   const hasher = crypto.createHash('sha256')
   hasher.update(rawJson)
   for (const f of [stagedPdf, stagedDocx, stagedTxt, stagedPng]) {
@@ -487,7 +462,7 @@ async function main() {
   }
   const version = `ats-${hasher.digest('hex').slice(0, 8)}`
 
-  // 5. Replace public/resume contents cleanly with versioned directory
+  // 5. Replace public/resume with new versioned folder cleanly
   fs.rmSync(PUBLIC_RESUME_DIR, { recursive: true, force: true })
   const targetDir = path.join(PUBLIC_RESUME_DIR, version)
   fs.mkdirSync(targetDir, { recursive: true })
@@ -507,16 +482,23 @@ async function main() {
     }
   }
 
+  const printPages = stagedPrintPages.map((name) => {
+    fs.copyFileSync(path.join(stagingDir, name), path.join(targetDir, name))
+    return `/resume/${version}/${name}`
+  })
+
   fs.rmSync(stagingDir, { recursive: true, force: true })
 
   const manifest = {
     version,
     owner: data.personal.name,
     targetTitle: data.personal.targetTitle,
+    pageCount: printPages.length,
+    printPages,
     assets,
   }
   fs.writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
-  console.log(`Generated versioned resume assets (${version}):`, manifest.assets)
+  console.log(`Generated versioned resume assets (${version}):`, manifest)
 }
 
 main().catch((err) => {
